@@ -66,6 +66,10 @@ FWRPZView::FWRPZView(std::string vtype):
   m_projAxes = new REveProjectionAxis(m_projMgr, Form("%s Axes", vtype.c_str()));
   m_projAxes->SetFont("LiberationSerif-Regular");
   m_projAxes->SetFontSize(m_projectionAxesFontSize.value());
+  // gray instead of the viewer foreground, less glaring on a black background
+  m_projAxes->SetUseFgColor(false);
+  m_projAxes->SetTextColor(kGray + 2);
+  m_projAxes->SetLineColor(kGray + 2);
   m_projAxes->SetRnrSelf(m_showProjectionAxes.value());
   m_axesScene->AddElement(m_projAxes);
 

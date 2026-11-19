@@ -1,6 +1,9 @@
 
 #include "FireworksWeb/Core/interface/FW2EveManager.h"
 
+#include <algorithm>
+#include <map>
+
 #include "TRandom.h"
 #include <ROOT/REveManager.hxx>
 #include <ROOT/REveTableProxyBuilder.hxx>
@@ -10,6 +13,7 @@
 #include <ROOT/REveScene.hxx>
 #include <ROOT/REveSelection.hxx>
 #include <ROOT/REveViewer.hxx>
+#include <ROOT/REveWindowManager.hxx>
 #include "ROOT/REveViewContext.hxx"
 
 
@@ -139,6 +143,60 @@ void FW2EveManager::createScenesAndViews(std::string& s)
       gui->AddElement(view); // add fwview for streaming of configuration
       m_views.push_back(view);
       view->importContext(m_viewContext);
+   }
+
+   createDefaultLayout();
+}
+
+//______________________________________________________________________________
+void FW2EveManager::createDefaultLayout()
+{
+   // Views that are not mandatory get their place too, client shows them once
+   // they are subscribed.
+   REveWindowManager *wm = gEve->GetWindowManager();
+   wm->ResetLayout();
+   if (m_views.empty())
+      return;
+
+   REveWindowPack *main = wm->GetMainPack();
+
+   // 2x2 grid: RhoZ and RPhi on top, 3D and Table below, other views in a row under them
+   const std::vector<std::vector<std::string>> grid = {{"RhoZ", "RPhi"}, {"3D", "Table"}};
+   std::map<std::string, FWEveView *> byType;
+   for (auto *v : m_views)
+      byType.emplace(v->viewType(), v);
+   bool haveGrid = true;
+   for (auto &row : grid)
+      for (auto &t : row)
+         haveGrid = haveGrid && byType.count(t);
+
+   if (haveGrid) {
+      main->SetVertical();
+      std::vector<REveViewer *> placed;
+      for (auto &row : grid) {
+         REveWindowPack *pack = main->NewHorizontalPack();
+         for (auto &t : row) {
+            pack->AddViewer(byType[t]->viewer());
+            placed.push_back(byType[t]->viewer());
+         }
+      }
+      REveWindowPack *rest = nullptr;
+      for (auto *v : m_views) {
+         if (std::find(placed.begin(), placed.end(), v->viewer()) != placed.end())
+            continue;
+         if (!rest)
+            rest = main->NewHorizontalPack();
+         rest->AddViewer(v->viewer());
+      }
+      return;
+   }
+
+   // otherwise first view on the left, the rest stacked on the right
+   main->AddViewer(m_views.front()->viewer(), 3);
+   if (m_views.size() > 1) {
+      REveWindowPack *column = main->NewVerticalPack(1);
+      for (auto it = m_views.begin() + 1; it != m_views.end(); ++it)
+         column->AddViewer((*it)->viewer());
    }
 }
 

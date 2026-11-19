@@ -118,7 +118,7 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
          this.reconnect(window.location.href);
       },
 
-      makeEveViewController: function(elem)
+      makeEveViewController: function(elem, skip_layout)
       {
          if (!elem.fRnrSelf)
              return;
@@ -148,49 +148,30 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
                viewData: { mgr: main.mgr, eveViewerId: elem.fElementId },
             });
          });
-         let swapIcon = "arrow-right";
-         if (elem.fRnrSelf) {
-            if (this.primarySplitter.getContentAreas().length == 1) {
-               this.primarySplitter.addContentArea(view);
-            }
-            else if (elem.undockPos !== undefined)
-            {
-               if (elem.undockPos === -1)
-               {
-                  let primary = this.primarySplitter;
-                  let mvv = primary.getContentAreas()[1];
-                  primary.removeContentArea(mvv);
-                  primary.insertContentArea(view, 1);
-                  primary.secondary.insertContentArea(mvv, 0);
-               }
-               else {
-                  // let pa = primary.getContentAreas()[1];
-                  // console.log("insert content area to secondary ", elem.undockPos);
-                  this.primarySplitter.secondary.insertContentArea(view, elem.undockPos);
-               }
-               delete view.undockPos;
-            }
-            else {
-
-               // create secondary splitter
-               if (!this.primarySplitter.secondary) {
-                  let vv = new Splitter("SecondaryViewSplitter", { orientation: "Vertical" });
-                  vv.setLayoutData(new SplitterLayoutData({ resizable: true, size: "25%" }));
-                  this.primarySplitter.addContentArea(vv);
-                  this.primarySplitter.secondary = vv;
-               }
-               this.primarySplitter.secondary.addContentArea(view);
-               // set sawp icon in the secondary view
-               swapIcon = "arrow-left";
-               //this.setToolbarSwapIcon(view, "sap-icon://arrow-left");
-            }
-         }
+         // placement comes from the REveWindowManager layout, see rebuildLayout()
          elem.ca = view;
+         this.setupViewDragAndDrop(view, elem);
          this.addInfoController(view, elem);
-         this.addMoveOptions(view, elem);
-         this.setToolbarSwapIcon(view, swapIcon);
+         this.addExpandButton(view, elem);
          // reset flag needed by UT_PostStream callback
          delete elem.pendInstance;
+
+         if (!skip_layout)
+            this.rebuildLayout();
+      },
+
+      /** Swap viewer with the first shown one in the layout, or the first one with the second */
+      switchViewSides: function(viewer)
+      {
+         let shown = [];
+         let collect = pack => pack.Items.forEach(it => {
+            if (it.Pack) collect(it.Pack);
+            else if (this.isViewerShown(this.mgr.GetElement(it.ViewerId))) shown.push(it.ViewerId);
+         });
+         collect(this.getEffectiveLayout());
+         if (shown.length < 2) return;
+         let other = (shown[0] == viewer.fElementId) ? shown[1] : shown[0];
+         this.swapViewers(viewer.fElementId, other);
       },
 
 
@@ -310,15 +291,6 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
 
       },
 
-      setToolbarSwapIcon(va, iName)
-      {
-         let t = va.byId("tbar");
-         let mBtn = t.getContent()[2];
-         let menu = mBtn.getMenu();
-         let sBtn = menu.getItems()[2];
-         sBtn.setIcon("sap-icon://" + iName);
-      },
-
       addInfoController: function (ui5view, eveView)
       {
          let bar = eveView.ca.byId("tbar");
@@ -351,107 +323,21 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
          bar.insertContent(bb, 1);
       },
 
-      addMoveOptions(ui5view, eveView){
-         let pthis = this;
-         let hURL = window.location.href;
-
-         const result = hURL.search(/\?/);
-         let suf = (result === -1) ? "?Single=" : "&Single=";
-         let newURL = hURL + suf + eveView.fName;
-         let swapId = "swap" + eveView.fElementId;
-         var oMenu = new sap.m.Menu({
-            title: "Navigation menu",
-            itemSelected: function (oEvent) {
-               var oItem = oEvent.getParameter("item"),
-                  sItemPath = "";
-               while (oItem instanceof sap.m.MenuItem) {
-                  sItemPath = oItem.getText() + " > " + sItemPath;
-                  oItem = oItem.getParent();
-               }
-
-               sItemPath = sItemPath.substr(0, sItemPath.lastIndexOf(" > "));
-               sap.m.MessageToast.show("itemSelected: " + sItemPath);
-            },
-            items: [
-               new sap.m.MenuItem({
-                  text: "Undock",
-                  icon: "sap-icon://popup-window",
-                  press: function() {
-                     window.open(newURL + "&Channel=" + pthis.channelName , '_blank', 'popup,width=' +eveView.ca.$().width() +',height='+ eveView.ca.$().height());
-
-                     // remeber position in the secndary view
-                     let primary = pthis.getView().byId("MainAreaSplitter");
-                     let secondary;
-                     secondary = primary.getContentAreas()[2];
-                     let pa = primary.getContentAreas()[1];
-                     let ui = 0;
-                     if (eveView.fElementId == pa.oViewData.eveViewerId) {
-                        ui = -1;
-                     }
-                     else {
-                        let sac = secondary.getContentAreas();
-                        for (let i = 0; i < sac.length; ++i) {
-                           if (eveView.fElementId == sac[i].oViewData.eveViewerId) {
-                                 ui = i;
-                                 secondary.removeContentArea(eveView.ca);
-                                 //eveView.ca.setVisible(false);
-                           }
-                        }
-                        secondary.addContentArea(eveView.ca);
-                     }
-
-
-                     eveView.undockPos = ui;
-
-
-                     // call destruct
-                     pthis.removeView(eveView);
-
-                     // disable entry in the subscribe menu
-                     let vMenu = pthis.getView().byId("menuViewId");
-                     vMenu.getItems().forEach(c => { if (c.eveView == eveView) c.setEnabled(false); });
-
-                  }
-               }), /*
-               new sap.m.MenuItem({
-                  text: "Open In New Tab",
-                  icon: "sap-icon://initiative",
-                  press: function() {
-                     window.open(newURL, '_blank');
-                  }
-               }),*/
-               new sap.m.MenuItem({
-                  text: "Exapand",
-                  icon: "sap-icon://move",
-                  press: function() {
-                    eveView.ca.getController().switchSingle();
-                  }
-               }),
-               new sap.m.MenuItem({
-                  text: "Swap Views",
-                  icon: "sap-icon://arrow-right",
-                  press: function() {
-                     pthis.switchViewSides(eveView);
-                     // window.open(newURL, '_parent');
-                  }
-               })
-            ]
-         });
-
-         var oMenuButton = new sap.m.MenuButton(swapId, {
-            text: "Navigate",
-            buttonMode: sap.m.MenuButtonMode.Regular,
-            useDefaultActionOnly: true,
-            menu: oMenu
-            // defaultAction: function () {
-            //    sap.m.MessageToast.show("Accepted");
-            // }
+      addExpandButton(ui5view, eveView){
+         // replace the default view buttons with expand, which shows the view alone
+         let expandButton = new sap.m.Button({
+            type: sap.m.ButtonType.Default,
+            icon: "sap-icon://full-screen",
+            tooltip: "Expand",
+            press: function() {
+               eveView.ca.getController().switchSingle();
+            }
          });
 
          let bar = eveView.ca.byId("tbar");
          bar.removeContent(bar.getContent()[2]);
          bar.removeContent(bar.getContent()[2]);
-         bar.insertContent(oMenuButton, 2);
+         bar.insertContent(expandButton, 2);
       },
 
       onEveManagerInit: function () {
@@ -788,58 +674,6 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
             this.themeIsDark = false;
             sap.ui.getCore().applyTheme(this.bright_theme_name);
          }
-
-      },
-
-      removeView : function(viewer)
-      {
-         let primary = this.getView().byId("MainAreaSplitter");
-         let secondary;
-         if (primary.getContentAreas().length == 3)
-            secondary = primary.getContentAreas()[2];
-
-         if (viewer.fRnrSelf) {
-          let pa = primary.getContentAreas()[1];
-          if (viewer.fElementId == pa.oViewData.eveViewerId) {
-             //  viewer.ca = pa;
-             primary.removeContentArea(pa);
-             pa.destroy();
-             if (secondary) {
-                let ss = secondary.getContentAreas();
-                let ssf = ss[0];
-                secondary.removeContentArea(ssf);
-                primary.removeContentArea(secondary);
-                primary.addContentArea(ssf);
-                primary.addContentArea(secondary);
-             }
-          }
-          else {
-             secondary.getContentAreas().forEach(ca => {
-                if (viewer.fElementId == ca.oViewData.eveViewerId) {
-                   // viewer.ca = ca;
-                   secondary.removeContentArea(ca);
-                   ca.destroy();
-                   return false;
-                }
-             });
-          }
-          viewer.subscribed = false;
-
-
-          let vMenu = this.getView().byId("menuViewId");
-          vMenu.getItems().forEach(c => { if (c.eveView == viewer) c.setEnabled(true); });
-
-          let siList = viewer.childs;
-          for (let i = 0; i < siList.length; ++i)
-          {
-             let scene = this.mgr.GetElement(siList[i].fSceneId);
-             // console.log("going to destroy ", scene);
-             this.mgr.recursiveDestroy(scene);
-          }
-
-          let mir = "DisconnectClient()";
-          this.mgr.SendMIR(mir, viewer.fElementId, "ROOT::Experimental::REveViewer");
-       }
 
       }
 

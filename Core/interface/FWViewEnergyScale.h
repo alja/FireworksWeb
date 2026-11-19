@@ -34,6 +34,7 @@ public:
   float getScaleFactorLego() const { return m_scaleFactorLego; }
 
   bool getPlotEt() const { return m_plotEt.value(); }
+  bool getBlackBg() const { return m_blackBg.value(); }
 
   // bool getDrawBarrel() { return m_drawBarrel.value(); }
 

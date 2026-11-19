@@ -104,7 +104,6 @@ void FW3DView::bgChanged(bool is_dark)
 {
   // called from common preferences
   FWEveView::bgChanged(is_dark);
-  viewer()->SetBlackBackground(is_dark);
   m_annotation->bgChanged(is_dark);
 }
 

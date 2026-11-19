@@ -362,6 +362,7 @@ void FW2Main::parseArguments(int argc, char *argv[])
    // AMT ... the code below could be put in a separate function
    edmplugin::PluginManager::configure(edmplugin::standard::config());
    m_eveMng->createScenesAndViews(tmpViewOption);
+   m_eveMng->globalBackgroundChanged(m_context->energyScale()->getBlackBg());
    registerViewsForConfiguration();
    m_eveMng->initTypeToBuilder();
 

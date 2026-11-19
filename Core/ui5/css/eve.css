@@ -106,7 +106,49 @@
    padding-top: 0rem;
 }
 
-.fwIconTab .sapMITH .sapMITBHead 
+.fwIconTab .sapMITH .sapMITBHead
 {
    padding-top: 0rem !important;
+}
+
+/* viewer drag and drop in the window layout, same as rootui5/eve7/css/eve.css */
+.eveViewDragHandle {
+	cursor: grab;
+}
+
+.eveViewDragHandle:active {
+	cursor: grabbing;
+}
+
+.eveViewDragHandle::before {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 16px;
+	margin-right: 4px;
+	background-image: radial-gradient(circle, var(--sapContent_IconColor, #0854a0) 1.2px, transparent 1.7px);
+	background-size: 4px 4px;
+	opacity: 0.75;
+}
+
+.sapMTB.eveViewDragHandle:hover {
+	background-color: rgba(0, 112, 242, 0.08);
+}
+
+.eveViewDragHandle:hover::before {
+	opacity: 1;
+}
+
+.eveViewDragSource {
+	opacity: 0.4;
+}
+
+.eveViewDropIndicator {
+	position: fixed;
+	display: none;
+	pointer-events: none;
+	z-index: 1000;
+	box-sizing: border-box;
+	background: rgba(0, 112, 242, 0.2);
+	border: 2px dashed #0070f2;
 }

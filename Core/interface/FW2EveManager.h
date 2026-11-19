@@ -44,7 +44,9 @@ private:
 
    typedef std::map<std::string,  std::vector<BuilderInfo> >  TypeToBuilder;
    TypeToBuilder            m_typeToBuilder;
-    
+
+   void createDefaultLayout();
+
 public:
    FW2EveManager(FWTableViewManager* tableMng);
    void createScenesAndViews(std::string&);
