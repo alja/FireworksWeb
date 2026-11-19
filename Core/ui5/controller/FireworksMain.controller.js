@@ -43,6 +43,7 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
          this.dark_theme_name = "sap_fiori_3_dark";
          //this.dark_theme_name = "sap_horizon_dark";
          this.bright_theme_name = "sap_horizon";
+         this.themeIsDark = true; // fireworks.html starts in the dark theme
 
          // force repaint of the table and set the color of the text
          let pthis = this;
@@ -368,13 +369,10 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
                pthis.invMassDialogRefresh();
             }
 
-            //default theme is white
-            this.themeIsDark = pthis.fw2gui.childs[1].blackBg;
-            if (pthis.fw2gui.childs[1].blackBg === true)
-               {
-                  sap.ui.getCore().applyTheme(this.dark_theme_name);
-
-               }
+            // the page starts in the dark theme (fireworks.html), switch only if the configuration says otherwise
+            this.themeIsDark = pthis.fw2gui.childs[1].blackBg === true;
+            if (!this.themeIsDark)
+               sap.ui.getCore().applyTheme(this.bright_theme_name);
             this.mgr.UT_refresh_common_pref = function () {
                pthis.refreshCommonPref();
             }

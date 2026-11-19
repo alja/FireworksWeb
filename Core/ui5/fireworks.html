@@ -8,7 +8,8 @@
       <!--jsroot_importmap-->
       <style>
          html { height: 100%; }
-         body { min-height: 100%; margin: 0; overflow: hidden }
+         /* dark until the theme is loaded, so the page does not flash white */
+         body { min-height: 100%; margin: 0; overflow: hidden; background: #232a31 }
          #EveDiv {
             position: absolute;
             left: 0;
@@ -33,7 +34,10 @@
 
         initEVE(source_dir).then(() => connectWebWindow({
            ui5: true,
-           openui5libs: "sap.ui.core" // customize openui5 libs
+           openui5libs: "sap.ui.core", // customize openui5 libs
+           // start in the default (dark) theme; the controller switches to the
+           // bright one if BlackBg is off in the configuration
+           openui5theme: "sap_fiori_3_dark"
         })).then(handle => {
 
             let x = EVE.JSR.source_dir.split("/");
