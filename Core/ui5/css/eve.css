@@ -152,3 +152,19 @@
 	background: rgba(0, 112, 242, 0.2);
 	border: 2px dashed #0070f2;
 }
+
+/* Summary view: table of a collection's items, shown when the collection is expanded */
+.fwSumTable { font-size: 0.7rem; margin: 0.1rem 0 0.3rem 0; max-width: 100%; overflow-x: auto; }
+.fwSumTable table { border-collapse: collapse; }
+.fwSumTable th { font-weight: normal; background: var(--sapList_HeaderBackground, #e5e5e5); color: var(--sapList_HeaderTextColor, inherit); padding: 0 0.3rem; text-align: center; }
+.fwSumTable td { border: 1px solid var(--sapList_BorderColor, #c8c8c8); color: var(--sapTextColor, inherit); padding: 0 0.3rem; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fwSumTable td.fwRowHead { text-align: left; padding-left: 0.15rem; }
+.fwSumTable input { margin: 0 0.2rem 0 0; vertical-align: middle; width: 0.8rem; height: 0.8rem; }
+.fwSumTable .fwSwatch { display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.25rem; vertical-align: middle; border: 1px solid #888; }
+.fwSumTable tr.fwFiltered td { opacity: 0.5; }
+.fwSumTable tbody tr { cursor: pointer; }
+.fwSumTable tr.fwSelected td { background: rgb(66, 124, 172); color: #fff; }
+.fwSumTableItem .sapMLIBContent { min-width: 0; }
+/* the table needs no tree indentation; the tree sets it as an inline padding */
+.fwSumTableItem.sapMTreeItemBase { padding-left: 0.4rem !important; }
+.fwSumTableItem .sapMTreeItemBaseExpander { display: none; }

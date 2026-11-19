@@ -21,6 +21,7 @@
 #include "ROOT/REveViewer.hxx"
 #include "ROOT/REveProjectionBases.hxx"
 #include "ROOT/REveProjectionManager.hxx"
+#include "ROOT/REveDataTable.hxx"
 
 // user include files
 #include "DataFormats/FWLite/interface/Event.h"
@@ -274,6 +275,36 @@ int FWWebEventItem::WriteCoreJson(nlohmann::json &j, int rnr_offset)
           
    j["edmInfo"] = f;
    if (!m_errorMessage.empty()) j["err"] = m_errorMessage;
+
+   // Table for the Summary view: the item list's tooltip expressions, which
+   // FW2EveManager sets to the first three Table-view columns. They are compiled
+   // when the collection is added, so nothing runs cling here.
+   auto &tips = GetItemList()->RefToolTipExpressions();
+   if (!tips.empty())
+   {
+      nlohmann::json cols = nlohmann::json::array();
+      for (auto &t : tips)
+         cols.push_back(t->fTooltipTitle);
+
+      nlohmann::json rows = nlohmann::json::array();
+      for (Int_t i = 0; i < GetNItems(); ++i)
+      {
+         nlohmann::json row = nlohmann::json::array();
+         for (auto &t : tips)
+         {
+            try
+            {
+               row.push_back(t->fTooltipFunction.EvalExpr(GetDataPtr(i)));
+            }
+            catch (const std::exception &)
+            {
+               row.push_back("err");
+            }
+         }
+         rows.push_back(row);
+      }
+      j["sumTable"] = {{"cols", cols}, {"rows", rows}};
+   }
   //  std::cout << " FWWebEventItem::WriteCoreJson " << j.dump(4);
    return res;
 }

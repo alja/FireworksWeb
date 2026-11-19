@@ -270,6 +270,8 @@ void FW2EveManager::newItem(FWWebEventItem *iItem)
       {
          auto te = tableEntries[t];
          collection->GetItemList()->AddTooltipExpression(te.fName, te.fExpression, false);
+         // same number of decimals as in the Table view, also used by the Summary table
+         collection->GetItemList()->RefToolTipExpressions().back()->fTooltipFunction.SetPrecision(te.fPrecision);
       }
 
       // connect to signals
