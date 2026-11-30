@@ -1,4 +1,5 @@
 
+#include <memory>
 #include <boost/regex.hpp>
 #include <signal.h>
 
@@ -8,6 +9,7 @@
 #include "TMath.h"
 #include "TEnv.h"
 #include "TROOT.h"
+#include "TInterpreter.h"
 
 #include <ROOT/REveTreeTools.hxx>
 #include <ROOT/REveManager.hxx>
@@ -175,25 +177,92 @@ void FWFileEntry::openFile(bool checkVersion, bool checkGlobalTag) {
 
 //---------------------------------------------
 
-void FWFileEntry::checkDataVersion(edm::ProcessHistoryVector& phv_)
-{
-  const edm::ProcessConfiguration* dd = nullptr;
-  int latestVersion = 0;
-  int currentVersionArr[] = {0, 0, 0};
-  for (auto const& processHistory : phv_) {
-    for (auto const& processConfiguration : processHistory) {
-      // std::cout << processConfiguration.releaseVersion() << "  " << processConfiguration.processName() << std::endl;
-      TString dcv = processConfiguration.releaseVersion();
-      fireworks::getDecomposedVersion(dcv, currentVersionArr);
-      int nvv = currentVersionArr[0] * 100 + currentVersionArr[1] * 10 + currentVersionArr[2];
-      if (nvv > latestVersion) {
-        latestVersion = nvv;
-        dd = &processConfiguration;
+namespace {
+  // The process with the newest release version in the history, nullptr if none.
+  const edm::ProcessConfiguration* latestProcess(const edm::ProcessHistoryVector& phv) {
+    const edm::ProcessConfiguration* dd = nullptr;
+    int latestVersion = 0;
+    int currentVersionArr[] = {0, 0, 0};
+    for (auto const& processHistory : phv) {
+      for (auto const& processConfiguration : processHistory) {
+        TString dcv = processConfiguration.releaseVersion();
+        fireworks::getDecomposedVersion(dcv, currentVersionArr);
+        int nvv = currentVersionArr[0] * 100 + currentVersionArr[1] * 10 + currentVersionArr[2];
+        if (nvv > latestVersion) {
+          latestVersion = nvv;
+          dd = &processConfiguration;
+        }
       }
     }
+    return dd;
+  }
+}  // namespace
+
+std::string FWFileEntry::probeDataFormat(const std::string& name, std::string& version, std::string& error)
+{
+  version.clear();
+  error.clear();
+
+  // Only the branch names and the process history are needed: do not load
+  // the streamer infos and do not parse headers for the classes of all the
+  // branches, that takes tens of seconds for RECO files. Settings are
+  // restored when leaving this function.
+  struct Settings {
+    int ignoreLevel = gErrorIgnoreLevel;
+    bool readStreamerInfo = TFile::GetReadStreamerInfo();
+    int autoParse = gInterpreter->SetClassAutoparsing(false);
+    Settings() {
+      gErrorIgnoreLevel = 3000;  // suppress warnings about missing dictionaries
+      TFile::SetReadStreamerInfo(false);
+    }
+    ~Settings() {
+      gErrorIgnoreLevel = ignoreLevel;
+      TFile::SetReadStreamerInfo(readStreamerInfo);
+      gInterpreter->SetClassAutoparsing(autoParse);
+    }
+  } settings;
+
+  std::unique_ptr<TFile> file(TFile::Open(name.c_str()));
+
+  if (!file || file->IsZombie()) {
+    error = "Can not open the file";
+    return "invalid";
   }
 
-  if (latestVersion) {
+  TTree* events = dynamic_cast<TTree*>(file->Get("Events"));
+  if (!events) {
+    error = "No TTree Events in the file";
+    return "invalid";
+  }
+
+  if (!events->GetBranch("EventAuxiliary"))
+    return "nanoaod";
+
+  TTree* metaData = dynamic_cast<TTree*>(file->Get("MetaData"));
+  TBranch* b = metaData ? metaData->GetBranch("ProcessHistory") : nullptr;
+  if (b) {
+    edm::ProcessHistoryVector phv;
+    edm::ProcessHistoryVector* pPhv = &phv;
+    metaData->SetBranchAddress("ProcessHistory", &pPhv);
+    b->GetEntry(0);
+    b->SetAddress(nullptr);
+    if (const edm::ProcessConfiguration* pc = latestProcess(phv)) {
+      // stored with quotes, e.g. "CMSSW_17_0_0"
+      for (char c : pc->releaseVersion())
+        if (c != '"')
+          version += c;
+    }
+  }
+  return "edm";
+}
+
+//---------------------------------------------
+
+void FWFileEntry::checkDataVersion(edm::ProcessHistoryVector& phv_)
+{
+  const edm::ProcessConfiguration* dd = latestProcess(phv_);
+
+  if (dd) {
     fwLog(fwlog::kInfo) << "Checking process history. " << m_name.c_str() << " latest process \"" << dd->processName()
                         << "\", version " << dd->releaseVersion() << std::endl;
 

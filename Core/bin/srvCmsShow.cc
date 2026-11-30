@@ -31,6 +31,7 @@
 
 #include <boost/program_options.hpp>
 #include "FireworksWeb/Core/interface/FW2Main.h"
+#include "FireworksWeb/Core/interface/FWFileEntry.h"
 #include "FireworksWeb/Core/interface/FW2GUI.h"
 
 static int FIREWORKS_SERVICE_PORT = 6666;
@@ -523,6 +524,62 @@ void revetor()
             delete s;
             ACCEPT_NEW = false;
          }
+         else if (req["action"] == "dataformat")
+         {
+            // Opening the file can be slow (EOS) or crash on a bad file, so do it
+            // in a child, which replies and exits. No session is started.
+            pid_t pid = fork();
+
+            if (pid)
+            {
+               if (pid < 0)
+                  SendRawString(s, "{ 'format'=>'invalid', 'error'=>'Service can not fork.' }\n");
+               s->Close();
+               delete s;
+            }
+            else
+            {
+               sigaction(SIGCHLD, &sa_chld, NULL);
+               sigaction(SIGINT, &sa_int, NULL);
+               sigaction(SIGTERM, &sa_term, NULL);
+               ss->Close();
+               alarm(120); // do not hang forever on an unresponsive file system
+
+               std::string format, version, error;
+               try
+               {
+                  format = FWFileEntry::probeDataFormat(req.at("file").get<std::string>(), version, error);
+               }
+               catch (std::exception &exc)
+               {
+                  printf("dataformat caught exception: %s\n", exc.what());
+                  format = "invalid";
+                  error = "Bad request or unreadable file.";
+               }
+
+               // Replies are perl hashes, which web front ends may eval: allow only
+               // characters that can not end or escape a quoted string.
+               auto safe = [](std::string str) {
+                  for (auto &c : str)
+                     if (!(isalnum((unsigned char)c) || c == '_' || c == '.' || c == '-' || c == ' '))
+                        c = '_';
+                  return str;
+               };
+
+               std::string reply = "{ 'format'=>'" + safe(format) + "'";
+               if (!version.empty())
+                  reply += ", 'version'=>'" + safe(version) + "'";
+               if (!error.empty())
+                  reply += ", 'error'=>'" + safe(error) + "'";
+               reply += " }\n";
+
+               printf("dataformat reply: %s", reply.c_str());
+               SendRawString(s, reply.c_str());
+               s->Close();
+               fflush(stdout);
+               _exit(0);
+            }
+         }
          else if (req["action"] == "load")
          {
             int n_active = KillIdleProcesses();
@@ -771,6 +828,13 @@ void revetor()
                printf("Exiting cmsShowWeb.\n");
                exit(0);
             }
+         }
+         else
+         {
+            // Unknown action: answer instead of leaving the client waiting.
+            SendRawString(s, "{ 'error'=>'Unknown action.' }\n");
+            s->Close();
+            delete s;
          }
       }
    }

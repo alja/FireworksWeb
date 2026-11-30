@@ -57,6 +57,13 @@ public:
   FWFileEntry(const std::string& name, bool checkVersion, bool checkGlobalTag);
   virtual ~FWFileEntry();
 
+  // Data format of a file, read from its metadata only (no fwlite::Event):
+  //   "edm"     - Events tree with EventAuxiliary; version is the release of the
+  //               newest process in the history (empty if there is none),
+  //   "nanoaod" - Events tree without EventAuxiliary (flat ntuple),
+  //   "invalid" - file can not be opened or has no Events tree; reason in error.
+  static std::string probeDataFormat(const std::string& name, std::string& version, std::string& error);
+
   TFile* file() { return m_file; }
   fwlite::Event* event() { return m_event; }
   TTree* tree() { return m_eventTree; }
