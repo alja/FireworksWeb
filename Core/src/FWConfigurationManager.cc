@@ -28,6 +28,7 @@
 #include "FireworksWeb/Core/interface/SimpleSAXParser.h"
 #include "FireworksWeb/Core/interface/FWJobMetadataManager.h"
 #include "FireworksWeb/Core/interface/FWXMLConfigParser.h"
+#include "FireworksWeb/Core/interface/fwPaths.h"
 
 //
 // constants, enums and typedefs
@@ -262,7 +263,8 @@ std::string FWConfigurationManager::guessAndReadFromFile(FWJobMetadataManager* d
     for (FWConfiguration::KeyValues::const_iterator it = keyValues->begin(); it != keyValues->end(); ++it) {
       const FWConfiguration& conf = it->second;
       const FWConfiguration::KeyValues* keyValues = conf.keyValues();
-      const std::string& type = (*keyValues)[0].second.value();
+      // the file stores the types of this build's data formats, map the configuration's spelling to them
+      const std::string type = fireworks::configTypeForDataFormats((*keyValues)[0].second.value());
       for (std::vector<FWJobMetadataManager::Data>::iterator di = sdata.begin(); di != sdata.end(); ++di) {
         if (di->type_ == type) {
           c->cnt++;

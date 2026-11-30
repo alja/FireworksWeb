@@ -1,3 +1,4 @@
+#include <cctype>
 #include "FireworksWeb/Core/interface/fwPaths.h"
 #include "FireworksWeb/Core/interface/fwLog.h"
 #include "TString.h"
@@ -67,6 +68,27 @@ namespace fireworks {
   }
 
   bool ioV1DataFormats() { return std::is_same_v<reco::Track, reco::io_v1::Track>; }
+
+  std::string configTypeForDataFormats(std::string type) {
+    static const std::string kIoV1 = "io_v1::";
+    const bool ioV1 = ioV1DataFormats();
+    for (const std::string ns : {"reco::", "pat::"}) {
+      size_t pos = 0;
+      while ((pos = type.find(ns, pos)) != std::string::npos) {
+        // only a whole namespace name, not the tail of a longer one
+        const bool whole = pos == 0 || !(std::isalnum(static_cast<unsigned char>(type[pos - 1])) || type[pos - 1] == '_');
+        pos += ns.size();
+        if (!whole)
+          continue;
+        const bool hasIoV1 = type.compare(pos, kIoV1.size(), kIoV1) == 0;
+        if (ioV1 && !hasIoV1)
+          type.insert(pos, kIoV1);
+        else if (!ioV1 && hasIoV1)
+          type.erase(pos, kIoV1.size());
+      }
+    }
+    return type;
+  }
 
   bool acceptDataFormatsVersion(TString& processConfigurationVersion) {
     int data[] = {0, 0, 0};
