@@ -377,7 +377,7 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
                pthis.refreshCommonPref();
             }
 
-            let filterEnabled = this.fw2gui.childs[0].statusID == 1 ? true : false;
+            let filterEnabled = this.fw2gui.childs[0].statusID != 0; // on, busy or withdrawn
             console.log("onEveManagerInit ", filterEnabled);
             this.byId("enableFilter").setSelected(filterEnabled);
 
@@ -530,11 +530,55 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
          this.byId("autoplayId").setSelected(this.fw2gui.autoplay);
 
          this.setNavigationStates();
+         this.updateFilterLabel();
+      },
+
+      // filter label next to EnableFilter: state from the filter element,
+      // position and counts from FW2GUI (sent with every event change)
+      updateFilterLabel: function () {
+         let lbl = this.byId("filterLabel");
+         let fe = this.fw2gui && this.fw2gui.childs && this.fw2gui.childs[0];
+         if (!lbl || !fe) return;
+         let fi = this.fw2gui.filter || {};
+         let mode = fe.filterMode == 2 ? "AND" : "OR";
+         let txt = "", state = "None", tip = "";
+         switch (fe.statusID) {
+            case 1: // on
+               if (fi.pos >= 0) {
+                  txt = (fi.pos + 1) + "/" + fi.nSelected + " passed";
+                  state = "Success";
+                  tip = "Event " + (fi.pos + 1) + " of the " + fi.nSelected + " events that pass the filters";
+               } else {
+                  txt = "\u2013/" + fi.nSelected + " passed";
+                  state = "Warning";
+                  tip = "This event does not pass the filters; " + fi.nSelected + " events pass";
+               }
+               tip += " (" + fi.nSelected + " of " + fi.nTotal + ", filter mode " + mode + ").";
+               break;
+            case 3: // busy
+               txt = "filtering\u2026";
+               state = "Warning";
+               tip = "The filters are running.";
+               break;
+            case 2: // withdrawn
+               txt = "withdrawn";
+               state = "Error";
+               tip = "No event passes the filters, all events are shown.";
+               break;
+            default: // off
+               lbl.setVisible(false);
+               return;
+         }
+         lbl.setText(txt);
+         lbl.setState(state);
+         lbl.setTooltip(tip + "\nClick to edit the filters.");
+         lbl.setVisible(true);
       },
 
       refreshFilterInfo: function () {
-         let s = this.fw2gui.childs[0].statusID == 1 ? true : false;
+         let s = this.fw2gui.childs[0].statusID != 0; // on, busy or withdrawn: the label tells which
          this.byId("enableFilter").setSelected(s);
+         this.updateFilterLabel();
          if (this.eventFilter) {
             this.eventFilter.refreshEveFilterResults(this.fw2gui.childs[0]);
          }

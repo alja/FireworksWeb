@@ -137,6 +137,11 @@ public:
   bool canEditFiltersExternally();
   bool filesNeedUpdate() const { return m_filesNeedUpdate; }
   int getFilterState() const { return m_filterState; }
+  // recompute the title and send it, with the filter position, to the GUI
+  void refreshFrameTitle();
+  // position of the current event among the selected events of all files,
+  // -1 if the filter is not on or the event does not pass
+  int filteredPosition();
 
   void editFiltersExternally();
 

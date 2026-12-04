@@ -388,6 +388,7 @@ void CmsShowNavigator::toggleFilterEnable() {
     m_filterState = kOff;
   }
 
+  refreshFrameTitle();
   filterStateChanged_.emit(m_filterState);
 }
 
@@ -453,6 +454,7 @@ void  CmsShowNavigator::runFilterThread()
     withdrawFilter();
   }
 
+  refreshFrameTitle();
   m_guiFilter->StampObjProps();
 
   if (fwlog::presentLogLevel() == fwlog::kDebug) {
@@ -489,6 +491,7 @@ void CmsShowNavigator::addFilter(const FWEventSelector& ref) {
   FWEventSelector* selector = new FWEventSelector(); // id set automatically
   selector->m_expression  = ref.m_expression;
   selector->m_enabled = ref.m_enabled;
+  selector->m_triggerProcess = ref.m_triggerProcess; // an HLT filter stays one
 
   m_selectors.push_back(selector);
 
@@ -761,6 +764,32 @@ std::vector<std::string>& CmsShowNavigator::getProcessList() const {
 
 const edm::EventBase* CmsShowNavigator::getCurrentEvent() const {
   return m_currentFile.isSet() ? (*m_currentFile)->event() : nullptr;
+}
+
+int CmsShowNavigator::filteredPosition() {
+  if (m_filterState != kOn || m_files.empty())
+    return -1;
+  int before = 0;
+  for (FileQueue_i i = m_files.begin(); i != m_files.end(); ++i)
+  {
+    FW2TEventList *sel = (*i)->globalSelection();
+    if (i == m_currentFile)
+    {
+      int k = sel ? sel->GetIndex(m_currentEvent) : -1;
+      return k >= 0 ? before + k : -1;
+    }
+    if (sel)
+      before += sel->GetN();
+  }
+  return -1;
+}
+
+void CmsShowNavigator::refreshFrameTitle() {
+  m_frameTitle = produceFrameTitle();
+  // the filter element is a child of FW2GUI, which streams the title and the
+  // filter position for the filter label in the toolbar
+  if (m_guiFilter && m_guiFilter->GetMother())
+    m_guiFilter->GetMother()->StampObjProps();
 }
 
 const char* CmsShowNavigator::frameTitle() {

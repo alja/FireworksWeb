@@ -10,7 +10,7 @@
 #include "FireworksWeb/Core/interface/fwLog.h"
 #include "FireworksWeb/Core/interface/FWConfiguration.h"
 #include "FireworksWeb/Core/interface/FWConfigurationManager.h"
-//#include "FireworksWeb/Core/interface/CmsShowNavigator.h"
+#include "FireworksWeb/Core/interface/CmsShowNavigator.h"
 #include "DataFormats/FWLite/interface/Event.h"
 
 #include "TFile.h"
@@ -196,6 +196,17 @@ int FW2GUI::WriteCoreJson(nlohmann::json &j, int rnr_offset)
       j["lumi"] = 99;
       j["date"] = 0;
       j["size"] = 0;
+   }
+
+   // for the filter label in the toolbar: position of the event among the
+   // selected events (-1: does not pass), number of selected and all events;
+   // the filter state comes with the filter element (statusID)
+   if (CmsShowNavigator *nav = m_main->getNavigator())
+   {
+      bool on = nav->getFilterState() == CmsShowNavigator::kOn;
+      j["filter"] = {{"pos", nav->filteredPosition()},
+                     {"nSelected", on ? nav->getNSelectedEvents() : 0},
+                     {"nTotal", nav->getNTotalEvents()}};
    }
 
    j["standalone"] =  m_main->isStandalone();

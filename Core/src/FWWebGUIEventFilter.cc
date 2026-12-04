@@ -23,6 +23,13 @@ void FWWebGUIEventFilter::toggleFilterEnabled()
    StampObjProps();
 }
 
+// id of a filter row from the GUI; a row added in the GUI has no server id
+// (-1), also if the client sends something that is not an integer
+static int selectorId(const nlohmann::json &fo)
+{
+   return (fo.contains("id") && fo["id"].is_number_integer()) ? fo["id"].get<int>() : -1;
+}
+
 void FWWebGUIEventFilter::setFilterEnabled(bool x)
 {
    if (x) {
@@ -32,6 +39,7 @@ void FWWebGUIEventFilter::setFilterEnabled(bool x)
    else {
       m_navigator->m_filterState = CmsShowNavigator::kOff;
    }
+   m_navigator->refreshFrameTitle();
    StampObjProps();
 }
 
@@ -52,7 +60,7 @@ void FWWebGUIEventFilter::PublishFilters(const char *arg)
    for (json::iterator it = j["modelData"].begin(); it != j["modelData"].end(); ++it)
    {
       json fo = *it;
-      FWEventSelector p(fo["id"]);
+      FWEventSelector p(selectorId(fo));
       p.m_expression = fo["expr"];
       p.m_enabled = fo["enabled"];
       guiSelectors.push_back(p);
@@ -60,13 +68,16 @@ void FWWebGUIEventFilter::PublishFilters(const char *arg)
    for (json::iterator it = j["hltData"].begin(); it != j["hltData"].end(); ++it)
    {
       json fo = *it;
-      FWEventSelector p(fo["id"]);
+      FWEventSelector p(selectorId(fo));
       p.m_expression = fo["expr"];
       p.m_enabled = fo["enabled"];
-      p.m_triggerProcess = fo["trigger"];
+      p.m_triggerProcess = fo.value("trigger", "HLT");
       guiSelectors.push_back(p);
    }
 
+   // New filters are added after the walk: addFilter() appends to m_selectors,
+   // and the walk would take the new selector for one removed in the GUI.
+   std::vector<FWEventSelector> added;
    std::list<FWEventSelector *>::iterator si = m_navigator->m_selectors.begin();
    std::list<FWEventSelector>::iterator gi = guiSelectors.begin();
 
@@ -80,7 +91,7 @@ void FWWebGUIEventFilter::PublishFilters(const char *arg)
       else if (si == m_navigator->m_selectors.end() && gi != guiSelectors.end())
       {
          //printf("add filter %s...\n", gi->m_expression.c_str());
-         m_navigator->addFilter(*gi);
+         added.push_back(*gi);
          ++gi;
       }
       else
@@ -101,7 +112,7 @@ void FWWebGUIEventFilter::PublishFilters(const char *arg)
          else if ((*gi).m_id == -1)
          {
             //printf("add filter %s...\n", (*gi).m_expression.c_str());
-            m_navigator->addFilter(*gi);
+            added.push_back(*gi);
             ++gi;
          }
          else
@@ -111,6 +122,9 @@ void FWWebGUIEventFilter::PublishFilters(const char *arg)
          }
       }
    }
+
+   for (auto &a : added)
+      m_navigator->addFilter(a);
 
    int nm = 0;
    try

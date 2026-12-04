@@ -126,6 +126,14 @@
 			</layoutData>
       </CheckBox>
 
+         <!-- filter state and position of the event among the selected ones; a click opens the filter dialog -->
+         <ObjectStatus id="filterLabel" inverted="true" active="true" visible="false" press="eventFilterShow"
+            class="sapUiTinyMarginBegin sapUiTinyMarginEnd">
+			<layoutData>
+				<OverflowToolbarLayoutData priority="High" />
+			</layoutData>
+         </ObjectStatus>
+
          <Button id="eventFilter" text="FilterDialog" press="eventFilterShow">
 			<layoutData>
 				<OverflowToolbarLayoutData priority="High" shrinkable="true" minWidth="40px" />

@@ -191,7 +191,8 @@ sap.ui.define([
             var oAddButton = new sap.m.Button({
                 icon: "sap-icon://sys-add",
                 press: function (oEvent) {
-                    let nv = { id: Math.random(), name: "", checked: true, rating: 0, type: "Inactive" }
+                    // id -1: a new filter, the server gives it an id
+                    let nv = { id: -1, expr: "", enabled: true, selected: -1, type: "Inactive" };
 
                     var aData = this.getModel().getProperty("/modelData");
                     aData.push(nv);
@@ -295,7 +296,8 @@ sap.ui.define([
             var oHLTAddButton = new sap.m.Button({
                 icon: "sap-icon://sys-add",
                 press: function (oEvent) {
-                    let nv = { id: Math.random(), name: "", checked: true, rating: 0, type: "Inactive" };
+                    // id -1: a new filter, the server gives it an id
+                    let nv = { id: -1, expr: "", enabled: true, selected: -1, trigger: "HLT", type: "Inactive" };
                     var aData = this.getModel().getProperty("/hltData");
                     aData.push(nv);
                     this.getModel().setProperty("/hltData", aData);

@@ -75,6 +75,7 @@ public:
 
    const fwlite::Event* getCurrentEvent() const;
    const char* getFrameTitle() const;
+   CmsShowNavigator* getNavigator() const { return m_navigator.get(); }
 
    FWLiteJobMetadataManager *getMetadataManager() { return m_metadataManager; }
    const FWWebEventItemsManager *getEventItemsManager() const { return m_itemsManager; }
