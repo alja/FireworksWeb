@@ -2,6 +2,7 @@
 #define FireworksWeb_Core_FWWebGUIEventFilter_h
 
 #include "ROOT/REveElement.hxx"
+#include "FireworksWeb/Core/interface/FWJson.h"
 
 class CmsShowNavigator;
 class FWGUIEventSelector;
@@ -15,7 +16,7 @@ public:
     ~FWWebGUIEventFilter() override;
    // std::list<FWGUIEventSelector *> &guiSelectors() { return m_guiSelectors; }
 
-    int WriteCoreJson(nlohmann::json &j, int rnr_offset) override;
+    int WriteCoreJson(FWJson &j, int rnr_offset) override;
     void setFilterEnabled(bool);
     void toggleFilterEnabled();
     void PublishFilters(const char *arg);

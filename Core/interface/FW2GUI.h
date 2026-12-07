@@ -2,6 +2,7 @@
 #define FireworksWeb_Core_FW2GUI_h
 
 #include "ROOT/REveElement.hxx"
+#include "FireworksWeb/Core/interface/FWJson.h"
 #include "ROOT/REveManager.hxx"
 
 #include "FireworksWeb/Core/interface/FW2Main.h"
@@ -53,7 +54,7 @@ public:
    void AddCollection(bool isEDM,const char* purpose, const char* moduleLabel, const char* productInstanceLabel,
                      const char* processName, const char* type, const char* customDisplayName, const char* filterExpr);
 
-   int WriteCoreJson(nlohmann::json &j, int rnr_offset) override;
+   int WriteCoreJson(FWJson &j, int rnr_offset) override;
 
 };
 

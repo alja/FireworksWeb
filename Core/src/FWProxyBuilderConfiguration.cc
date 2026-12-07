@@ -131,15 +131,15 @@ T FWProxyBuilderConfiguration::value(const std::string& pname) {
 }
 
 //------------------------------------------------------------------------------
-void FWProxyBuilderConfiguration::writeJson(nlohmann::json &j) const
+void FWProxyBuilderConfiguration::writeJson(FWJson &j) const
 {
   if (m_setters.empty())
     return;
 
-  nlohmann::json jarr = nlohmann::json::array();
+  FWJson jarr = FWJson::array();
   for (auto &i : m_setters)
   {
-    nlohmann::json so = {};
+    FWJson so = {};
     i->writeJson(so);
     jarr.push_back(so);
   }

@@ -28,7 +28,7 @@ public:
   FWWebBoolParameterSetter();
   ~FWWebBoolParameterSetter() override;
   
-  void writeJson(nlohmann::json&) override;
+  void writeJson(FWJson&) override;
 
   FWWebBoolParameterSetter(const FWWebBoolParameterSetter&) = delete;  // stop default
 

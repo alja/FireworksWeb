@@ -228,7 +228,7 @@ void FWRPZView::setEtaRng(bool x)
   }
 }
 
-int FWRPZView::WriteCoreJson(nlohmann::json &j, int rnr_offset)
+int FWRPZView::WriteCoreJson(FWJson &j, int rnr_offset)
 {
   int ret = REveElement::WriteCoreJson(j, rnr_offset);
   j["eveViewId"] = viewer()->GetElementId();

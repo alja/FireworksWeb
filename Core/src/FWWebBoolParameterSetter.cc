@@ -9,11 +9,11 @@
 // Original Author:  Chris Jones
 //         Created:  Mon Mar 10 11:22:32 CDT 2008
 //
+#include <cstring>
 #include <iostream>
 
 // user include files
 #include "FireworksWeb/Core/src/FWWebBoolParameterSetter.h"
-#include "nlohmann/json.hpp"
 
 //
 // constructors and destructor
@@ -36,7 +36,7 @@ void FWWebBoolParameterSetter::attach(FWParameterBase* iParam)
   m_param = dynamic_cast<FWBoolParameter*>(iParam);
 }
 
-void FWWebBoolParameterSetter::writeJson(nlohmann::json& j)
+void FWWebBoolParameterSetter::writeJson(FWJson& j)
 {
   if (m_param == nullptr)
   return;

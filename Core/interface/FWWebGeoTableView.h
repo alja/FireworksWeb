@@ -15,7 +15,7 @@ class FWWebGeoTableView : public FWEveView
 {
 public:
     FWWebGeoTableView(std::string type);
-    // int WriteCoreJson(nlohmann::json &j, int rnr_offset) override;
+    // int WriteCoreJson(FWJson &j, int rnr_offset) override;
 
 private:
    ROOT::Experimental::REveGeoTopNode* m_topNode{nullptr};

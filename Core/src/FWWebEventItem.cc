@@ -257,7 +257,7 @@ FWWebEventItem::defaultDisplayProperties() const
    return m_displayProperties;
 }
 
-int FWWebEventItem::WriteCoreJson(nlohmann::json &j, int rnr_offset)
+int FWWebEventItem::WriteCoreJson(FWJson &j, int rnr_offset)
 {
    int res = REveDataCollection::WriteCoreJson(j, -1);
 
@@ -266,7 +266,7 @@ int FWWebEventItem::WriteCoreJson(nlohmann::json &j, int rnr_offset)
    // temporary workaround, this should be streamed by REveDataCollection
    j["fLayer"] = GetLayer();
 
-   nlohmann::json f{
+   FWJson f{
           {"t", m_type->GetName()},
           {"m", m_moduleLabel},
           {"prod", m_productInstanceLabel},

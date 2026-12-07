@@ -9,8 +9,6 @@
 #include "DataFormats/Common/interface/TriggerResults.h"
 #include "FWCore/Utilities/interface/Exception.h"
 
-#include "nlohmann/json.hpp"
-
 
 //------------------------------------------------------------------------
 
@@ -62,12 +60,12 @@ void FWWebTriggerTable::fillAverageAcceptFractions() {
 
 //------------------------------------------------------------------------
 
-int FWWebTriggerTable::WriteCoreJson(nlohmann::json &j, int rnr_offset)
+int FWWebTriggerTable::WriteCoreJson(FWJson &j, int rnr_offset)
 {
     int ret = REveElement::WriteCoreJson(j, rnr_offset);
-    j["name"] = nlohmann::json::array();
-    j["result"] = nlohmann::json::array();
-    j["average"] = nlohmann::json::array();
+    j["name"] = FWJson::array();
+    j["result"] = FWJson::array();
+    j["average"] = FWJson::array();
 
     try
     {

@@ -153,7 +153,7 @@ void FW3DView::eventEnd()
    showEventLabel(m_showEventLabel.value());
 }
 
-int FW3DView::WriteCoreJson(nlohmann::json &j, int rnr_offset)
+int FW3DView::WriteCoreJson(FWJson &j, int rnr_offset)
 {
   int ret = REveElement::WriteCoreJson(j, rnr_offset);
   j["eveViewId"] = viewer()->GetElementId();

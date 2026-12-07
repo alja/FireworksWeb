@@ -8,6 +8,7 @@
 #include "DataFormats/FWLite/interface/Handle.h"
 
 #include "ROOT/REveElement.hxx"
+#include "FireworksWeb/Core/interface/FWJson.h"
 #include "FireworksWeb/Core/interface/FWGenericHandle.h"
 #include "FireworksWeb/Core/interface/Context.h"
 
@@ -45,7 +46,7 @@ protected:
   std::string m_qualityType;
 
 private:
-  int WriteCoreJson(nlohmann::json &j, int rnr_offset) override;
+  int WriteCoreJson(FWJson &j, int rnr_offset) override;
 
   void initFoo1();
   void initFoo2();

@@ -3,6 +3,7 @@
 
 
 #include "FireworksWeb/Core/interface/FWEveView.h"
+#include "FireworksWeb/Core/interface/FWJson.h"
 
 //==============================================================================
 //==============================================================================
@@ -35,7 +36,7 @@ public:
   // void eventEnd() override;
   void  importContext(ROOT::Experimental::REveViewContext*) override;
   ROOT::Experimental::REveCaloViz* getEveCalo() const override;
-  int WriteCoreJson(nlohmann::json &j, int rnr_offset) override;
+  int WriteCoreJson(FWJson &j, int rnr_offset) override;
 
   void setFrom(const FWConfiguration& iConfig) override;
   void addTo(FWConfiguration& oConfig) const override;

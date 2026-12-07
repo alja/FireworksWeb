@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include <nlohmann/json.hpp>
+#include "FireworksWeb/Core/interface/FWJson.h"
 
 // -*- C++ -*-
 //
@@ -43,7 +43,7 @@ public:
 
   // ---------- member functions ---------------------------
 
-  virtual void writeJson(nlohmann::json &) = 0;
+  virtual void writeJson(FWJson &) = 0;
   virtual void attach(FWParameterBase *p) = 0;
   virtual void setFromMIR(const char* val) = 0;
 

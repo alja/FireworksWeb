@@ -2,7 +2,6 @@
 #include "FireworksWeb/Core/interface/FWEveAssociation.h"
 
 #include "TROOT.h"
-#include "nlohmann/json.hpp"
 
 FWEveAssociation::FWEveAssociation(const std::string& iName,
                                          const TClass* iClass,
@@ -133,9 +132,8 @@ bool FWEveAssociation::filterPass(std::pair<float, float> p)
   return res;
 }
 
-int FWEveAssociation::WriteCoreJson(nlohmann::json &j, int rnr_offset)
+int FWEveAssociation::WriteCoreJson(FWJson &j, int rnr_offset)
 {
-  using namespace nlohmann;
   int ret = REveElement::WriteCoreJson(j, rnr_offset);
   j["FilterExpr"] = m_filterExpression;
   j["qtype"] = m_qualityType; 
