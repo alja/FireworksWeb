@@ -136,7 +136,7 @@ void FWWebGUIEventFilter::PublishFilters(const char *arg)
 }
 //----------------------------------------------------------
 
-int FWWebGUIEventFilter::WriteCoreJson(nlohmann::json &j, int rnr_offset)
+int FWWebGUIEventFilter::WriteCoreJson(FWJson &j, int rnr_offset)
 {
    REveElement::WriteCoreJson(j, -1);
    printf(">>>> FWWebGUIEventFilter::WriteCoreJson filterState ...statusID %d\n", m_navigator->m_filterState);
@@ -145,13 +145,13 @@ int FWWebGUIEventFilter::WriteCoreJson(nlohmann::json &j, int rnr_offset)
 
    j["statusID"] = m_navigator->m_filterState;
    j["filterMode"] = m_navigator->m_filterMode;
-   j["collection"] = nlohmann::json::array();
-   j["HLT"] = nlohmann::json::array();
+   j["collection"] = FWJson::array();
+   j["HLT"] = FWJson::array();
    for (auto &s : m_navigator->m_selectors)
    {
       std::cout << s->m_expression;
 
-      nlohmann::json f{
+      FWJson f{
           {"expr", s->m_expression},
           {"enabled", s->m_enabled},
           {"trigger", s->m_triggerProcess},

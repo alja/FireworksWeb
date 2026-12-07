@@ -13,6 +13,7 @@
 
 
 #include "ROOT/REveElement.hxx"
+#include "FireworksWeb/Core/interface/FWJson.h"
 
 class FWViewEnergyScale : public ROOT::Experimental::REveElement,
                           public FWConfigurableParameterizable
@@ -42,7 +43,7 @@ public:
 
   const std::string &name() const { return m_name; }
 
-  int WriteCoreJson(nlohmann::json &j, int rnr_offset) override;
+  int WriteCoreJson(FWJson &j, int rnr_offset) override;
 
   void ScaleChanged(const char *arg);
   //void setDrawBarrel(bool);

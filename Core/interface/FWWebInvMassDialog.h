@@ -19,6 +19,7 @@
 //
 
 #include "ROOT/REveElement.hxx"
+#include "FireworksWeb/Core/interface/FWJson.h"
 // forward declarations
 
 class FWWebInvMassDialog : public ROOT::Experimental::REveElement {
@@ -34,7 +35,7 @@ private:
   FWWebInvMassDialog(const FWWebInvMassDialog&);  // stop default
 
   const FWWebInvMassDialog& operator=(const FWWebInvMassDialog&);  // stop default
-  int WriteCoreJson(nlohmann::json &j, int rnr_offset) override;
+  int WriteCoreJson(FWJson &j, int rnr_offset) override;
 
 };
 

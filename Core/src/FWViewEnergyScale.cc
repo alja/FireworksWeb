@@ -62,7 +62,7 @@ void FWViewEnergyScale::updateScaleFactors(float iMaxVal) {
   m_scaleFactorLego = calculateScaleFactor(iMaxVal, true);
 }
 
-int FWViewEnergyScale::WriteCoreJson(nlohmann::json &j, int rnr_offset)
+int FWViewEnergyScale::WriteCoreJson(FWJson &j, int rnr_offset)
 {
   int ret = REveElement::WriteCoreJson(j, rnr_offset);
 

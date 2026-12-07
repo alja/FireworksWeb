@@ -28,8 +28,6 @@
 #include "ROOT/REveSelection.hxx"
 #include "ROOT/REveDataCollection.hxx"
 
-#include "nlohmann/json.hpp"
-
 using namespace ROOT::Experimental;
 
 FWWebInvMassDialog::FWWebInvMassDialog()
@@ -146,9 +144,8 @@ void FWWebInvMassDialog::Calculate()
   StampObjProps();
 }
 
-int FWWebInvMassDialog::WriteCoreJson(nlohmann::json &j, int rnr_offset)
+int FWWebInvMassDialog::WriteCoreJson(FWJson &j, int rnr_offset)
 {
-  using namespace  nlohmann;
   int ret = REveElement::WriteCoreJson(j, rnr_offset);
   j["UT_PostStream"] = "UT_refresh_invmass_dialog";
    

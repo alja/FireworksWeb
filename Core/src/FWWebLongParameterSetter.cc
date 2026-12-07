@@ -13,7 +13,6 @@
 
 // user include files
 #include "FireworksWeb/Core/src/FWWebLongParameterSetter.h"
-#include "nlohmann/json.hpp"
 
 //
 // constructors and destructor
@@ -36,7 +35,7 @@ void FWWebLongParameterSetter::attach(FWParameterBase* iParam)
   m_param = dynamic_cast<FWLongParameter*>(iParam);
 }
 
-void FWWebLongParameterSetter::writeJson(nlohmann::json& j)
+void FWWebLongParameterSetter::writeJson(FWJson& j)
 {
   // std::cout << "FWWebLongParameterSetter::writeJson " << (void*)m_param << "\n";
   if (m_param == nullptr)
