@@ -6,7 +6,7 @@ errors, saves screenshots, and exits with 0 only if all checks pass.
 
 | scram test                      | script               | what it checks |
 |---------------------------------|----------------------|----------------|
-| `FWWebGuiNavigation`            | `fwguitest.mjs`      | Next Event; event filter on MET from FilterDialog: a subset selected, EnableFilter ticked, First + Next visit only the selected events, unticked all events again; the Add Collections dialog lists collections |
+| `FWWebGuiNavigation`            | `fwguitest.mjs`      | Next Event; event filter on MET from FilterDialog: a subset selected, EnableFilter ticked, First + Next visit only the selected events while the filter label shows `1/N passed` .. `N/N passed`, unticked all events again and the label hidden; the Add Collections dialog lists collections |
 | `FWWebGuiEventFilter`           | `eventfilter.mjs`    | Add Collection (`pfMetPuppi` as `PuppiMET`), event filter on it, filtered navigation, a cut every event passes, collection filter on the first collection while the event filter is on |
 | `FWWebGuiFilterLabel`           | `filterlabel.mjs`    | the filter label in the toolbar: filtering..., `N/M passed` while stepping, unchanged by a collection filter, `–/M passed` on an event that does not pass, click opens FilterDialog, `withdrawn`, hidden when the filter is off |
 | `FWWebGuiCollectionFilter`      | `itemfilter.mjs`     | collection filter (`FilterExpr`) of Jets in the collection editor: the config filter, `i.pt() > 100`, cleared; a jets collection added with a filter from the Add Collection dialog |

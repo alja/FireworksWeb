@@ -4,7 +4,8 @@
 //   1. Next Event five times, every press shows a new event
 //   2. Event filter: add a collection filter, make it the only active one, ApplyFilters,
 //      EnableFilter must show it is on, First Event + Next must visit only the selected events,
-//      unticking EnableFilter must give all events again
+//      unticking EnableFilter must give all events again. The filter label in the toolbar must
+//      show "k/N passed" (green) for the k-th of the N selected events and be hidden when off
 //   3. Add Collections dialog opens and lists collections
 //
 // usage: node fwguitest.mjs <client url, e.g. https://localhost:10084/win1/> [outdir]
@@ -27,6 +28,8 @@ const waitFor = async (expr, what, timeoutS = 30) => {
   throw new Error(`timeout waiting for ${what}`);
 };
 const shot = (name) => browser.shot(`${name}.png`);
+// the filter label once it matches re, else what it shows after timeoutS
+const labelWhen = (re, timeoutS = 10) => waitFor(`const l = fwt.label(); return ${re}.test(l) && l`, 'filter label', timeoutS).catch(() => js(`return fwt.label()`));
 
 // helpers installed in the page
 const HELPERS = `
@@ -34,6 +37,8 @@ const HELPERS = `
     all: () => sap.ui.core.Element.registry.filter(() => true),
     byId: (s) => fwt.all().find(c => c.getId() === s || c.getId().endsWith('--' + s)),
     evt: () => ['runInput', 'lumiInput', 'eventInput'].map(n => fwt.byId(n)?.getValue()).join(':'),
+    // the filter label in the toolbar: "2/5 passed [Success]", or "(hidden)"
+    label: () => { const l = fwt.byId('filterLabel'); return l && l.getVisible() ? l.getText() + ' [' + l.getState() + ']' : '(hidden)'; },
   };
   return true;`;
 
@@ -112,21 +117,31 @@ try {
 
   const cbOn = await waitFor(`return fwt.byId('enableFilter').getSelected() ? 'on' : false`, 'EnableFilter ticked', 15).catch(() => 'off');
   check('toolbar EnableFilter shows the filter as on', cbOn === 'on');
+  // after ApplyFilters the server is on a selected event (the current one or the nearest)
+  const lblOn = await labelWhen(/ passed \[/);
+  const [kOn, nOn] = (lblOn.match(/^(\d+)\/(\d+) passed \[Success\]$/) || []).slice(1).map(Number);
+  check('filter label after ApplyFilters: k/N passed (green) with the N selected events', kOn >= 1 && kOn <= nSel && nOn === nSel, lblOn);
 
-  // with the filter on: first event, then next until the end, must visit exactly the selected events
+  // with the filter on: first event, then next until the end, must visit exactly the selected events;
+  // the client sets the event and the label in the same update, so the label is read with the event
   const cur0 = await js(`return fwt.evt()`);
   await js(`fwt.byId('beginEvent').firePress(); return true;`);
   const fseen = [await waitFor(`const e = fwt.evt(); return e !== ${JSON.stringify(cur0)} && e`, 'first filtered event', 20).catch(() => cur0)];
+  const flabels = [await js(`return fwt.label()`)];
   for (let i = 0; i < nSel; i++) {
     const before = fseen[fseen.length - 1];
     await js(`fwt.byId('nextEvent').firePress(); return true;`);
     fseen.push(await waitFor(`const e = fwt.evt(); return e !== ${JSON.stringify(before)} && e`, 'filtered event change', 20).catch(() => before));
+    flabels.push(await js(`return fwt.label()`));
   }
   const expected = (process.env.FW_EXPECT || '').split(',').filter(Boolean);
   const visited = [...new Set(fseen)].map(e => e.split(':')[2]);
   check(`filter on: first + next visit exactly the ${nSel} selected events`,
         visited.length === nSel && (!expected.length || visited.join() === expected.join()) && fseen[nSel] === fseen[nSel - 1],
         `${fseen.join(' -> ')}${expected.length ? ' (expected events ' + expected.join(', ') + ', then stay)' : ''}`);
+  // 1/N .. N/N, and N/N again for the Next that stays on the last selected event
+  const want = Array.from({ length: nSel || 0 }, (_, k) => `${k + 1}/${nSel} passed [Success]`).concat(`${nSel}/${nSel} passed [Success]`);
+  check('filter label follows First + Next: 1/N passed .. N/N passed (green)', flabels.join() === want.join(), flabels.join(' -> '));
   await sleep(2000);
   await shot('3-filtered-events');
 
@@ -134,6 +149,8 @@ try {
   // filter rejected (from the first event: the selection may end on the last event of the file)
   await js(`const cb = fwt.byId('enableFilter'); cb.setSelected(false); cb.fireSelect({ selected: false }); return true;`);
   await sleep(2000);
+  const lblOff = await labelWhen(/^\(hidden\)$/);
+  check('filter label hidden after unticking EnableFilter', lblOff === '(hidden)', lblOff);
   const cur1 = await js(`return fwt.evt()`);
   await js(`fwt.byId('beginEvent').firePress(); return true;`);
   const useen = [await waitFor(`const e = fwt.evt(); return e !== ${JSON.stringify(cur1)} && e`, 'first event', 20).catch(() => cur1)];
