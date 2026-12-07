@@ -688,12 +688,14 @@ void CmsShowNavigator::setFrom(const FWConfiguration& iFrom) {
     }
   }
 
-  // filter on
+  // filter on; off if the configuration does not have the key
   {
     const FWConfiguration* value = iFrom.valueForKey("EventFilter_enabled");
-    std::istringstream s(value->value());
-    int x;
-    s >> x;
+    int x = 0;
+    if (value) {
+      std::istringstream s(value->value());
+      s >> x;
+    }
     m_filterState = x ? kOn : kOff;
   }
 
