@@ -3,6 +3,7 @@
 #define FireworksWeb_Core_TriggerTable_h
 
 #include <ROOT/REveElement.hxx>
+#include "FireworksWeb/Core/interface/FWJson.h"
 
 namespace fwlite
 {
@@ -14,7 +15,7 @@ class FWWebTriggerTable : public ROOT::Experimental::REveElement
 public:
     FWWebTriggerTable(const fwlite::Event*);
     void readTriggerData();
-    int WriteCoreJson(nlohmann::json &j, int rnr_offset) override;
+    int WriteCoreJson(FWJson &j, int rnr_offset) override;
 
 private:
     fwlite::Event* m_event{nullptr};

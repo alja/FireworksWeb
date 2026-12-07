@@ -52,7 +52,7 @@ public:
   void setFrom(const FWConfiguration& iFrom) override;
   void addTo(FWConfiguration& iTo) const override;
 
-  void writeJson(nlohmann::json&) const;
+  void writeJson(FWJson&) const;
   void setFromMIR(const char* name, const char* val);
 
 private:

@@ -28,7 +28,7 @@ public:
   FWWebLongParameterSetter();
   ~FWWebLongParameterSetter() override;
   
-  void writeJson(nlohmann::json&) override;
+  void writeJson(FWJson&) override;
 
   FWWebLongParameterSetter(const FWWebLongParameterSetter&) = delete;  // stop default
 

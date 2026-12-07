@@ -13,7 +13,6 @@
 
 // user include files
 #include "FireworksWeb/Core/src/FWWebDoubleParameterSetter.h"
-#include "nlohmann/json.hpp"
 
 //
 // constructors and destructor
@@ -36,7 +35,7 @@ void FWWebDoubleParameterSetter::attach(FWParameterBase* iParam)
   m_param = dynamic_cast<FWDoubleParameter*>(iParam);
 }
 
-void FWWebDoubleParameterSetter::writeJson(nlohmann::json& j)
+void FWWebDoubleParameterSetter::writeJson(FWJson& j)
 {
   std::cout << "FWWebDoubleParameterSetter::writeJson " << (void*)m_param << "\n";
   if (m_param == nullptr)

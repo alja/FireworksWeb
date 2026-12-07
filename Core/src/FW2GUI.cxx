@@ -176,7 +176,7 @@ FW2GUI::saveConfigurationAs(const char* path)
    m_main->getConfigurationManager()->writeToFile(p);
 }
 
-int FW2GUI::WriteCoreJson(nlohmann::json &j, int rnr_offset)
+int FW2GUI::WriteCoreJson(FWJson &j, int rnr_offset)
 {
    REveElement::WriteCoreJson(j, -1);
    const fwlite::Event* event = m_main->getCurrentEvent();
@@ -201,7 +201,7 @@ int FW2GUI::WriteCoreJson(nlohmann::json &j, int rnr_offset)
    j["standalone"] =  m_main->isStandalone();
    j["UT_PostStream"] = "UT_refresh_event_info";
    j["autoplay"] = m_main->isPlaying();
-   j["nav"] = nlohmann::json::array();
+   j["nav"] = FWJson::array();
    m_main->setGUICtrlStates();
    for(auto &s : m_ctrlStates) {
       j["nav"].push_back(s);

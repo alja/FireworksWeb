@@ -29,6 +29,7 @@
 #include "FireworksWeb/Core/interface/FWPhysicsObjectDesc.h"
 #include "FireworksWeb/Core/interface/Context.h"
 #include "ROOT/REveDataCollection.hxx"
+#include "FireworksWeb/Core/interface/FWJson.h"
 
 // forward declarations
 class TClass;
@@ -79,7 +80,7 @@ public:
 
    const void* data();
 
-   int WriteCoreJson(nlohmann::json &j, int rnr_offset) override;
+   int WriteCoreJson(FWJson &j, int rnr_offset) override;
 
    void UpdatePBParameter(char *name, char *val);
    void SetLayer(int layer);

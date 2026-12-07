@@ -10,7 +10,6 @@
 #include <ROOT/REveSceneInfo.hxx>
 #include <ROOT/REveManager.hxx>
 #include <TGeoNode.h>
-#include "nlohmann/json.hpp"
 
 using namespace ROOT::Experimental;
 
@@ -78,7 +77,7 @@ FWWebGeoTableView::FWWebGeoTableView(const std::string type): FWEveView(type)
 
 //------------------------------------------------------------------------
 /*
-int FWWebGeoTableView::WriteCoreJson(nlohmann::json &j, int rnr_offset)
+int FWWebGeoTableView::WriteCoreJson(FWJson &j, int rnr_offset)
 {
 }
 */

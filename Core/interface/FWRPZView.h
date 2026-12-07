@@ -3,6 +3,7 @@
 #define FireworksWeb_Core_FWRPZView_h
 
 #include "FireworksWeb/Core/interface/FW3DView.h"
+#include "FireworksWeb/Core/interface/FWJson.h"
 
 #include "FireworksWeb/Core/interface/FWDoubleParameter.h"
 #include "FireworksWeb/Core/interface/FWBoolParameter.h"
@@ -54,7 +55,7 @@ public:
         StampObjProps();
     }
     
-    int WriteCoreJson(nlohmann::json &j, int rnr_offset) override;
+    int WriteCoreJson(FWJson &j, int rnr_offset) override;
     void setEtaRng(bool includeEndcaps);
 
     void addTo(FWConfiguration& oConfig) const override;

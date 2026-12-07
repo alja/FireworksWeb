@@ -28,7 +28,7 @@ public:
   FWWebDoubleParameterSetter();
   ~FWWebDoubleParameterSetter() override;
   
-  void writeJson(nlohmann::json&) override;
+  void writeJson(FWJson&) override;
 
   FWWebDoubleParameterSetter(const FWWebDoubleParameterSetter&) = delete;  // stop default
 
