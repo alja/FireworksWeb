@@ -8,55 +8,25 @@
 //   3. Add Collections dialog opens and lists collections
 //
 // usage: node fwguitest.mjs <client url, e.g. https://localhost:10084/win1/> [outdir]
-// env:   CHROME       Chrome/Chromium binary (default: google-chrome, chromium-browser, chromium)
-//        FW_FILTER    filter expression (default: $MET.pt()>30)
+// env:   CHROME       Chrome/Chromium binary (see cdp.mjs)
+//        FW_FILTER    filter expression (default: $MET.pt()>30, or $Met.pt()>30 when the
+//                     configuration names the collection Met)
 //        FW_EXPECT    comma separated event numbers the filter must select, e.g. 2,8 (optional)
 // needs Node >= 22 (built-in WebSocket) and a fresh cmsShowWeb session: the server keeps
 // the event position and the filters of a session between client connections.
 
-import { spawn, spawnSync } from 'node:child_process';
-import { writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { openBrowser, sleep } from './cdp.mjs';
 
 const [url, outdir = 'guitest-out'] = process.argv.slice(2);
 if (!url) { console.error('usage: node fwguitest.mjs <client url> [outdir]'); process.exit(2); }
-mkdirSync(outdir, { recursive: true });
-const chromeBin = process.env.CHROME || ['google-chrome', 'chromium-browser', 'chromium']
-  .find(b => spawnSync('which', [b]).status === 0);
-if (!chromeBin) { console.error('no Chrome/Chromium found, set CHROME'); process.exit(2); }
-const port = 9300 + Math.floor(Math.random() * 500);
-const prof = mkdtempSync(join(tmpdir(), 'fwguitest-'));
-const chrome = spawn(chromeBin, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`,
-  '--ignore-certificate-errors', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1600,1000', 'about:blank'], { stdio: 'ignore' });
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-let ws;
-for (let i = 0; i < 50 && !ws; i++) {
-  try { const t = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); ws = t.find(x => x.type === 'page')?.webSocketDebuggerUrl; } catch {}
-  if (!ws) await sleep(200);
-}
-const sock = new WebSocket(ws); await new Promise(r => sock.onopen = r);
-let id = 0; const pend = new Map(); const errors = [];
-sock.onmessage = e => {
-  const m = JSON.parse(e.data);
-  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
-  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error')
-    errors.push('console.error: ' + m.params.args.map(a => a.value ?? a.description).join(' ').slice(0, 200));
-  if (m.method === 'Runtime.exceptionThrown')
-    errors.push('EXCEPTION: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).split('\n')[0].slice(0, 200));
-};
-const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); sock.send(JSON.stringify({ id: i, method, params })); });
-const js = async (expr) => {
-  const r = await send('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, awaitPromise: true, returnByValue: true });
-  if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text);
-  return r.result?.result?.value;
-};
+const browser = await openBrowser(outdir);
+const send = browser.send;
+const js = (expr) => browser.ev(`(async () => { ${expr} })()`);
 const waitFor = async (expr, what, timeoutS = 30) => {
   for (let t = 0; t < timeoutS * 4; t++) { try { const v = await js(expr); if (v) return v; } catch {} await sleep(250); }
   throw new Error(`timeout waiting for ${what}`);
 };
-const shot = async (name) => { const s = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(`${outdir}/${name}.png`, Buffer.from(s.result.data, 'base64')); };
+const shot = (name) => browser.shot(`${name}.png`);
 
 // helpers installed in the page
 const HELPERS = `
@@ -106,7 +76,11 @@ try {
   const nRows1 = await waitFor(`const t = fwt.byId('plainPanel').getContent().find(c => c.isA('sap.m.Table')); return t.getItems().length > ${nRows0} && String(t.getItems().length)`, 'new filter row', 10);
   check('filter dialog: add a row', true, `${nRows0} -> ${nRows1} rows`);
   // only the new row is active: the user unticks the rows from the configuration
-  const expr = process.env.FW_FILTER || '$MET.pt()>30';
+  // the MET collection is "MET" in the miniAOD configuration and "Met" in the AOD one
+  const met = await js(`const t = fwt.byId('Summary--tree');
+    const n = t && t.getItems().map(i => i.getDomRef() && i.getDomRef().innerText.trim()).find(x => /^met$/i.test(x || ''));
+    return n || 'MET';`);
+  const expr = process.env.FW_FILTER || `$${met}.pt()>30`;
   await js(`
     const t = fwt.byId('plainPanel').getContent().find(c => c.isA('sap.m.Table'));
     const items = t.getItems();
@@ -156,16 +130,21 @@ try {
   await sleep(2000);
   await shot('3-filtered-events');
 
-  // the user unticks EnableFilter: all events again
+  // the user unticks EnableFilter: all events again. First Event + Next must also reach events the
+  // filter rejected (from the first event: the selection may end on the last event of the file)
   await js(`const cb = fwt.byId('enableFilter'); cb.setSelected(false); cb.fireSelect({ selected: false }); return true;`);
   await sleep(2000);
-  const useen = [await js(`return fwt.evt()`)];
+  const cur1 = await js(`return fwt.evt()`);
+  await js(`fwt.byId('beginEvent').firePress(); return true;`);
+  const useen = [await waitFor(`const e = fwt.evt(); return e !== ${JSON.stringify(cur1)} && e`, 'first event', 20).catch(() => cur1)];
   for (let i = 0; i < nSel + 2; i++) {
     const before = useen[useen.length - 1];
     await js(`fwt.byId('nextEvent').firePress(); return true;`);
     useen.push(await waitFor(`const e = fwt.evt(); return e !== ${JSON.stringify(before)} && e`, 'event change', 20).catch(() => before));
   }
-  check('filter off: next event visits other events again', new Set(useen.slice(1)).size > nSel, useen.join(' -> '));
+  const rejected = [...new Set(useen)].filter(e => !fseen.includes(e));
+  check('filter off: first + next also visit events the filter rejected', rejected.length > 0,
+        `${useen.join(' -> ')}; rejected by the filter: ${rejected.join(', ')}`);
 
   // 3. add collection dialog
   await js(`fwt.byId('addCollection').firePress(); return true;`);
@@ -179,11 +158,8 @@ try {
   await shot('error').catch(() => {});
 }
 
-console.log('\nbrowser errors:', errors.length ? '\n  ' + [...new Set(errors)].slice(0, 15).join('\n  ') : 'none');
+const errors = browser.errors();
+console.log('\nbrowser errors:', errors.length ? '\n  ' + [...new Set(errors)].slice(0, 15).map(e => e.slice(0, 200)).join('\n  ') : 'none');
 console.log(`\n${results.filter(r => r.ok).length}/${results.length} checks passed; screenshots in ${outdir}`);
-sock.close();
-const chromeExited = new Promise(r => chrome.once('exit', r));
-chrome.kill();
-await Promise.race([chromeExited, sleep(5000)]);
-try { rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
+await browser.close();
 process.exit(results.every(r => r.ok) ? 0 : 1);

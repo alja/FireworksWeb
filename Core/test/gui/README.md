@@ -1,50 +1,113 @@
-# GUI test of the cmsShowWeb client
+# GUI tests of the cmsShowWeb client
 
-`fwguitest.mjs` drives the cmsShowWeb web client in headless Chrome and uses the UI5
-controls the way a user does:
+The tests drive the cmsShowWeb web client in headless Chrome and use the UI5 controls the
+way a user does. Each prints ok/FAIL (or PASS/FAIL) per check and the browser console
+errors, saves screenshots, and exits with 0 only if all checks pass.
 
-1. **Next Event** five times: every press must show a new event.
-2. **Event filter**: open FilterDialog, add a collection filter and make it the only active
-   one, press ApplyFilters. The status must show a subset of events selected and the
-   toolbar EnableFilter must be ticked. First Event + Next must visit only the selected
-   events; unticking EnableFilter must give all events again.
-3. **Add Collections**: the dialog must open and list collections.
+| scram test                      | script               | what it checks |
+|---------------------------------|----------------------|----------------|
+| `FWWebGuiNavigation`            | `fwguitest.mjs`      | Next Event; event filter on MET from FilterDialog: a subset selected, EnableFilter ticked, First + Next visit only the selected events, unticked all events again; the Add Collections dialog lists collections |
+| `FWWebGuiEventFilter`           | `eventfilter.mjs`    | Add Collection (`pfMetPuppi` as `PuppiMET`), event filter on it, filtered navigation, a cut every event passes, collection filter on the first collection while the event filter is on |
+| `FWWebGuiFilterLabel`           | `filterlabel.mjs`    | the filter label in the toolbar: filtering..., `N/M passed` while stepping, unchanged by a collection filter, `–/M passed` on an event that does not pass, click opens FilterDialog, `withdrawn`, hidden when the filter is off |
+| `FWWebGuiCollectionFilter`      | `itemfilter.mjs`     | collection filter (`FilterExpr`) of Jets in the collection editor: the config filter, `i.pt() > 100`, cleared; a jets collection added with a filter from the Add Collection dialog |
+| `FWWebGuiFirstCollectionFilter` | `firstcollfilter.mjs`| collection filter on the first collection of the summary: the config filter, an et cut (also on the next event), a pt cut, a cut nothing passes, the config filter restored |
+| `FWWebGuiConfiguration`         | `configuration.mjs`  | SaveConfig and restore: a collection added, Jets filter and color, Tracks hidden, an event filter, Dark Mode off and the energy scale; saved with the file dialog of SaveConfig (and saved again, over the same file), checked in the `.fwc` file, then a second cmsShowWeb started with `--config-file` must show all of it |
 
-It prints PASS/FAIL per check and the browser console errors, saves a screenshot per step
-in the output directory, and exits with 0 only if all checks pass.
+The collection-filter checks read the Table view: `Filtered` must be 1 exactly for the items
+above the cut (items within the rounding of the table, 0.05, are not counted).
 
-## Requirements
+## Running with scram
 
-On the machine that runs the test (a desktop is fine): Node >= 22 (built-in WebSocket),
-Chrome or Chromium, and ssh access to the host that runs cmsShowWeb.
+```bash
+scram b runtests                              # all tests of the area
+scram b -j 6 runtests                         # in parallel (about 3 minutes)
+scram b runtests_FWWebGuiFilterLabel          # one test
+```
 
-## Running
+`fwwebGuiTest.sh` (in `Core/test`, called from `BuildFile.xml`) runs one test: it starts a
+fresh `cmsShowWeb.exe` on a free port (10100-10399), runs the script against
+`https://localhost:<port>/win1/`, and stops the server. A fresh server is needed because a
+session keeps its event, filters and added collections between client connections.
 
-The test needs a fresh cmsShowWeb session: a session keeps its event position and filters
-between client connections. `run-guitest.sh` starts one on a free port (10084-10099) in the
-given CMSSW area, tunnels to it, runs the test, and stops the server again:
+The output of a test goes to the tmp directory of the area, next to the log of scram:
+
+```
+$CMSSW_BASE/tmp/$SCRAM_ARCH/src/FireworksWeb/Core/test/<test>/testing.log
+$CMSSW_BASE/tmp/$SCRAM_ARCH/src/FireworksWeb/Core/test/<test>/*.png
+$CMSSW_BASE/tmp/$SCRAM_ARCH/src/FireworksWeb/Core/test/<test>/server.log
+```
+
+`FWWebGuiConfiguration` also leaves the saved `guitest.fwc` and the log of the second server,
+`server-restored.log`, there. A test that needs a server of its own uses `startServer()` of
+`server.mjs`; it reads the same data file (`fwwebGuiTest.sh` exports `FWWEB_GUITEST_FILE` and the
+library path of the area for it).
+
+`scram b runtests` needs a release whose `config/BuildFile.xml` builds `test` directories
+(`<classpath path="+Project/+SubSystem/+Package/test+test"/>`): the CMSSW_20_1 FWLITE release has
+it, the CMSSW_17 FWLITE one does not. There, or to run a test without scram, call the wrapper
+in the environment of the area:
+
+```bash
+SCRAM_TEST_NAME=FWWebGuiFilterLabel src/FireworksWeb/Core/test/fwwebGuiTest.sh filterlabel.mjs
+```
+
+### Requirements
+
+- **Data file**: by default `/data2/CMSSW_20_1_relval-samples/RelValTTBar_CMSSW_20_1_X.root`
+  for CMSSW_20 and later, `/data2/CMSSW_12_5_relval-samples/RelValTTBarReco.root` before
+  (vocms0101). The checks use collections of the AOD configuration of these samples (e.g. `Jets`,
+  `pfMetPuppi`, `ak4PFJetsPuppi`).
+- **Node >= 22**: `node` on the PATH, else the newest LCG build on cvmfs
+  (`/cvmfs/sft.cern.ch/lcg/releases/nodejs`), run with the libstdc++ of the release's gcc.
+- **Chrome**: Chrome/Chromium on the PATH, else the headless shell of Chrome for Testing,
+  installed once with
+  ```bash
+  Core/test/gui/install-chrome.sh      # into ~/.cache/fwweb-guitest (about 300 MB)
+  ```
+
+If one of these is missing the test is skipped: it passes with `SKIPPED <reason>` in its
+`testing.log`.
+
+WebGL without a GPU: when Mesa's EGL is installed Chrome renders with Mesa (llvmpipe), else
+with its own SwiftShader. On vocms0101 SwiftShader's Vulkan driver crashes Chrome's GPU process
+on the EVE RenderCore shaders (the views stay empty); Mesa works.
+
+### Environment
+
+| variable                    | meaning                                                   | default |
+|-----------------------------|-----------------------------------------------------------|---------|
+| `FWWEB_GUITEST_FILE`        | data file                                                 | see above |
+| `FWWEB_GUITEST_TIMEOUT`     | seconds for one test                                      | 900 |
+| `FWWEB_GUITEST_CHROME_DIR`  | where `install-chrome.sh` puts the headless shell         | `~/.cache/fwweb-guitest` |
+| `NODE`                      | Node binary                                               | see above |
+| `CHROME`                    | Chrome/Chromium binary                                    | see above |
+| `CHROME_GL`                 | `gl-egl` (Mesa) or `swiftshader`                          | `gl-egl` if Mesa's EGL is there |
+| `CHROME_FLAGS`              | extra Chrome flags                                        | |
+| `CHROME_LOG`                | file for the output of Chrome                             | none |
+| `FW_FILTER`                 | filter of `fwguitest.mjs`                                 | `$MET.pt()>30` (`$Met` with the AOD configuration) |
+| `FW_EXPECT`                 | comma separated event numbers `FW_FILTER` must select     | not checked |
+
+## Running by hand
+
+Against a server you started yourself (and a tunnel to it), with Node >= 22 and Chrome:
+
+```bash
+node Core/test/gui/filterlabel.mjs https://localhost:10084/win1/ guitest-out
+```
+
+The scripts take `<client url> <outdir>` and then their own optional arguments (see the
+comment at the top of each script). `cdp.mjs` has the common code: Chrome over the DevTools
+protocol, screenshots, console errors. `configuration.mjs` starts its second server with
+`server.mjs`, so it runs only with `fwwebGuiTest.sh` (or with `FWWEB_GUITEST_FILE` set and
+`cmsShowWeb.exe` on the PATH).
+
+From a desktop, `run-guitest.sh` starts a fresh cmsShowWeb on a remote host, tunnels to it and
+runs `fwguitest.mjs`:
 
 ```bash
 Core/test/gui/run-guitest.sh vocms0101 /home/viz/CMSSW_20_1_window_manager \
     /data2/CMSSW_20_1_relval-samples/RelValZMM_14_noPU_MINIAODSIM_CMSSW_20_0_0.root
 ```
 
-The environment of the area is taken from its `.SCRAM` files, so this works for any area
-(e.g. a CMSSW_17 one with a CMSSW_17 data file).
-
-Against a server you started yourself (and a tunnel to it):
-
-```bash
-node Core/test/gui/fwguitest.mjs https://localhost:10084/win1/ guitest-out
-```
-
-## Options (environment)
-
-| variable    | meaning                                                           | default          |
-|-------------|-------------------------------------------------------------------|------------------|
-| `FW_FILTER` | filter expression used in step 2                                  | `$MET.pt()>30`   |
-| `FW_EXPECT` | comma separated event numbers the filter must select, e.g. `2,8`  | not checked      |
-| `CHROME`    | Chrome/Chromium binary                                            | first one found  |
-
 For `RelValZMM_14_noPU_MINIAODSIM_CMSSW_20_0_0.root` (10 events) `$MET.pt()>30` selects
-events 2 and 8, so `FW_EXPECT=2,8` makes step 2 an exact check.
+events 2 and 8, so `FW_EXPECT=2,8` makes the filter step an exact check.

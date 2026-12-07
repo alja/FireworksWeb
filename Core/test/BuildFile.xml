@@ -1,0 +1,8 @@
+<!-- GUI tests of the cmsShowWeb client, run with "scram b runtests" (see gui/README.md).
+     Each test starts its own cmsShowWeb.exe and drives the client in headless Chrome. -->
+<test name="FWWebGuiNavigation" command="fwwebGuiTest.sh fwguitest.mjs"/>
+<test name="FWWebGuiEventFilter" command="fwwebGuiTest.sh eventfilter.mjs"/>
+<test name="FWWebGuiFilterLabel" command="fwwebGuiTest.sh filterlabel.mjs"/>
+<test name="FWWebGuiCollectionFilter" command="fwwebGuiTest.sh itemfilter.mjs"/>
+<test name="FWWebGuiFirstCollectionFilter" command="fwwebGuiTest.sh firstcollfilter.mjs"/>
+<test name="FWWebGuiConfiguration" command="fwwebGuiTest.sh configuration.mjs"/>
