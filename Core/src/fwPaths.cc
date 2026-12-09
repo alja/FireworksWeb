@@ -102,7 +102,7 @@ namespace fireworks {
 
   const std::string& clientVersion()
   {
-    const static std::string cv = "33.09";
+    const static std::string cv = "33.10";
     return cv;
   }
 

@@ -21,7 +21,7 @@ FWViewEnergyScale::FWViewEnergyScale(std::string name, int version):
       m_maxTowerHeight(this, "MaximumLength [m]", 3.0, 0.01, 30.0),
       m_plotEt(this, "PlotEt", true),
      // m_drawBarrel(this, "DrawBarrel", false),
-      m_blackBg(this, "BlackBg", true),
+      m_blackBg(this, "BlackBg", false),
 
       m_name(name),
       m_scaleFactor3D(1.f),
