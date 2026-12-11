@@ -7,7 +7,7 @@
 //      c. Tracks hidden with its checkbox in the summary
 //      d. event filter "$<name>.pt() > 30" as the only active filter, ApplyFilters
 //   2. SaveConfig: the file dialog writes <outdir>/guitest.fwc, which has the changes of 1
-//   3. common preferences: Dark Mode off, Energy To Length 20 GeV/m
+//   3. common preferences: the theme opposite to the start one, Energy To Length 20 GeV/m
 //   4. SaveConfig to the same file: the dialog asks to overwrite it, Ok; the file has 1 and 3
 //   5. a second cmsShowWeb with --config-file <outdir>/guitest.fwc: its GUI shows the changes of 1 and 3
 // usage: node configuration.mjs <client url> <outdir> [module=pfMetPuppi] [name=PuppiMET]
@@ -149,8 +149,10 @@ try {
     tracks: await ev(`__coll("Tracks")`), theme: await ev(`__theme()`), label: await ev(`__label()`),
   };
   console.log(el(), "start", JSON.stringify(d0));
-  check(!d0.names.includes(acName) && d0.jetsFilter != jetsFilter && d0.tracks?.visible && d0.theme.dark && !d0.label.enable,
-        `0 start: no ${acName}, Jets filter "${d0.jetsFilter}", Tracks shown, dark theme, event filter off`);
+  // Step 3 switches to the other theme, so the test does not depend on the default one.
+  const dark0 = !!d0.theme.dark, dark3 = !dark0, themeName = (d) => (d ? "dark" : "bright");
+  check(!d0.names.includes(acName) && d0.jetsFilter != jetsFilter && d0.tracks?.visible && !d0.label.enable,
+        `0 start: no ${acName}, Jets filter "${d0.jetsFilter}", Tracks shown, ${themeName(dark0)} theme, event filter off`);
   await shot("0-start.png");
 
   // ---- 1a. add a collection
@@ -221,17 +223,19 @@ try {
     const ff = filtersOf(c2);
     check(ff.filter((f) => f.on).map((f) => f.expr).join() == evFilter && c2.value("EventNavigator", "EventFilter_enabled") == "1",
           "2 file: the event filter, the only enabled one, filtering on", JSON.stringify(ff));
-    check(c2.value("CommonPreferences", "BlackBg") == "1", "2 file: dark background (not changed yet)", c2.value("CommonPreferences", "BlackBg"));
+    check(c2.value("CommonPreferences", "BlackBg") == (dark0 ? "1" : "0"), `2 file: ${themeName(dark0)} background (not changed yet)`,
+          c2.value("CommonPreferences", "BlackBg"));
   }
 
-  // ---- 3. common preferences: bright theme, energy scale
+  // ---- 3. common preferences: the other theme, energy scale
   await openPrefs();
-  await ev(`(() => { const c = __ctl("--bgChange"); c.setSelected(false); c.fireSelect({selected: false}); return true; })()`);
-  await waitFor(`__theme().dark === false`, 15000).catch(() => {});
+  await ev(`(() => { const c = __ctl("--bgChange"); c.setSelected(${dark3}); c.fireSelect({selected: ${dark3}}); return true; })()`);
+  await waitFor(`__theme().dark === ${dark3}`, 15000).catch(() => {});
   await ev(`(() => { const s = __valToH(); s.setValue(${valToH}); s.fireChange({value: ${valToH}}); return true; })()`);
   await sleep(2000);
   const t3 = await ev(`__theme()`), p3 = await ev(`__prefs()`);
-  check(!t3.dark && p3.valToH == valToH, `3 preferences: Dark Mode off, Energy To Length ${valToH}`, JSON.stringify({ ...t3, ...p3 }));
+  check(t3.dark === dark3 && p3.dark === dark3 && p3.valToH == valToH,
+        `3 preferences: Dark Mode ${dark3 ? "on" : "off"}, Energy To Length ${valToH}`, JSON.stringify({ ...t3, ...p3 }));
   await shot("3-preferences.png");
   await ev(`__ctl("--prefDialog").close(); true`);
   await sleep(500);
@@ -239,8 +243,8 @@ try {
   // ---- 4. save again to the same file
   const c4 = await save("4", true);
   if (c4) {
-    check(c4.value("CommonPreferences", "BlackBg") == "0" && +c4.value("CommonPreferences", "EnergyToLength [GeV/m]") == valToH,
-          "4 file: bright background, Energy To Length",
+    check(c4.value("CommonPreferences", "BlackBg") == (dark3 ? "1" : "0") && +c4.value("CommonPreferences", "EnergyToLength [GeV/m]") == valToH,
+          `4 file: ${themeName(dark3)} background, Energy To Length`,
           `BlackBg ${c4.value("CommonPreferences", "BlackBg")}, EnergyToLength ${c4.value("CommonPreferences", "EnergyToLength [GeV/m]")}`);
     check(c4.value("EventItems", "Jets", "filterExpression") == jetsFilter && !!c4.get("EventItems", acName)
           && filtersOf(c4).filter((f) => f.on).map((f) => f.expr).join() == evFilter, "4 file: the changes of 1 are still there");
@@ -275,7 +279,8 @@ try {
   const t5 = await ev(`__theme()`);
   await openPrefs();
   const p5 = await ev(`__prefs()`);
-  check(!t5.dark && !p5.dark && p5.valToH == valToH, `5 restored: bright theme, Dark Mode off, Energy To Length ${valToH}`, JSON.stringify({ ...t5, ...p5 }));
+  check(t5.dark === dark3 && p5.dark === dark3 && p5.valToH == valToH,
+        `5 restored: ${themeName(dark3)} theme, Dark Mode ${dark3 ? "on" : "off"}, Energy To Length ${valToH}`, JSON.stringify({ ...t5, ...p5 }));
   await shot("5-restored-preferences.png");
   await ev(`__ctl("--prefDialog").close(); true`);
   await sleep(1000);
