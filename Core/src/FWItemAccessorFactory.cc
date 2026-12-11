@@ -179,6 +179,10 @@ FWItemAccessorFactory::hasMemberTVirtualCollectionProxy(const TClass *iClass,
       return false;
 
    edm::MemberWithDict member(*members.begin());
+   // A static member, like MAXSAMPLES of HcalDataFrameContainer, has no offset
+   // and is not a collection of the object.
+   if (member.isStatic())
+      return false;
    edm::TypeWithDict memType(member.typeOf());
    if (bool(memType) == false)
    {
