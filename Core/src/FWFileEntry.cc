@@ -1,4 +1,5 @@
 
+#include <algorithm>
 #include <memory>
 #include <boost/regex.hpp>
 #include <signal.h>
@@ -566,8 +567,8 @@ void FWFileEntry::runCollectionFilter(Filter* filter, const FWWebEventItemsManag
   try
   {
     int Ntotal = m_filterEventTree->GetEntries();
-    int step0 = TMath::Min(1000, int(Ntotal*0.1));
-    step0 = TMath::Min(step0, Ntotal);
+    // The first step measures the speed: at least one event, so that small files work too.
+    int step0 = std::min(std::clamp(int(Ntotal * 0.1), 1, 1000), Ntotal);
     
     std::chrono::time_point<std::chrono::system_clock> t0 = std::chrono::system_clock::now();
     Long64_t result = m_filterEventTree->Process(&stoelist, "", step0, 0);
@@ -580,7 +581,9 @@ void FWFileEntry::runCollectionFilter(Filter* filter, const FWWebEventItemsManag
       std::chrono::time_point<std::chrono::system_clock> t1 = std::chrono::system_clock::now();
       auto milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(t1 - t0);
       double ms = milliseconds.count();
-      int stepsize = 1000 * step0 / ms;
+      // About one second of events per step, but at least one event, so the loop always
+      // advances; all the rest when the first step took no measurable time.
+      int stepsize = ms > 0 ? std::max(1, int(1000 * step0 / ms)) : Ntotal;
       printf("%d events took %f => stepsize %d\n", step0, ms, stepsize);
       int offset = step0;
       while (offset < Ntotal)
