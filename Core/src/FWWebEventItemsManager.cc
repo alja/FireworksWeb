@@ -263,6 +263,16 @@ void FWWebEventItemsManager::setFrom(const FWConfiguration& iFrom) {
     if (conf.version() > 1)
       purpose = (*keyValues)[8].second.value();
 
+    // Desktop Fireworks draws PF candidates as calorimeter towers under its own purposes, CaloTowerPfCandEcal and
+    // CaloTowerPfCandHcal (reco::PFCandidate) and CaloTower (pat::PackedCandidate); FireworksWeb's builder for
+    // them is CandidateTowers.
+    if (conf.version() < 7 && (purpose == "CaloTowerPfCandEcal" || purpose == "CaloTowerPfCandHcal" ||
+                               (purpose == "CaloTower" && type.find("Candidate") != std::string::npos))) {
+      fwLog(fwlog::kInfo) << "Collection " << name << ": purpose '" << purpose
+                          << "' of an older configuration read as 'CandidateTowers'" << std::endl;
+      purpose = "CandidateTowers";
+    }
+
     FWConfiguration* proxyConfig =
         (FWConfiguration*)conf.valueForKey("PBConfig") ? new FWConfiguration(*conf.valueForKey("PBConfig")) : nullptr;
 
