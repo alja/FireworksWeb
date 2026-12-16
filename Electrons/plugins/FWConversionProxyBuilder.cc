@@ -47,7 +47,7 @@ public:
   virtual void BuildItemViewType(const reco::Conversion &conversion, int /*idx*/, REveElement *oItemHolder, const std::string &type, const REveViewContext *) override
   {
     printf("Build conversion \n");
-    REveLine *line = new REveLine(0);
+    REveLine *line = new REveLine();
     if (conversion.nTracks() == 2)
     {
       if (fabs(conversion.zOfPrimaryVertexFromTracks()) < fireworks::Context::caloZ1())
