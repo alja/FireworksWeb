@@ -369,10 +369,10 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
                pthis.invMassDialogRefresh();
             }
 
-            // the page starts in the bright theme (fireworks.html), switch only if the configuration says otherwise
-            this.themeIsDark = pthis.fw2gui.childs[1].blackBg === true;
-            if (this.themeIsDark)
-               sap.ui.getCore().applyTheme(this.dark_theme_name);
+            // the page starts in the dark theme (fireworks.html), switch only if the configuration says otherwise
+            this.themeIsDark = pthis.fw2gui.childs[1].blackBg !== false;
+            if (!this.themeIsDark)
+               sap.ui.getCore().applyTheme(this.bright_theme_name);
             this.mgr.UT_refresh_common_pref = function () {
                pthis.refreshCommonPref();
             }
