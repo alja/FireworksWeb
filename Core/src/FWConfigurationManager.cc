@@ -80,7 +80,12 @@ void FWConfigurationManager::setFrom(const FWConfiguration& iConfig) const {
        it != itEnd;
        ++it) {
     std::map<std::string, FWConfigurable*>::const_iterator itFound = m_configurables.find(it->first);
-    assert(itFound != m_configurables.end());
+    // e.g. the GUI and trigger table sections of a desktop Fireworks configuration
+    if (itFound == m_configurables.end()) {
+      fwLog(fwlog::kWarning) << "Configuration section '" << it->first << "' is not used by FireworksWeb, skipped."
+                             << std::endl;
+      continue;
+    }
     itFound->second->setFrom(it->second);
   }
 }

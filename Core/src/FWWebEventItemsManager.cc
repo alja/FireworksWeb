@@ -24,6 +24,7 @@
 #include "FireworksWeb/Core/interface/FWDisplayProperties.h"
 #include "FireworksWeb/Core/interface/FWColorManager.h"
 #include "FireworksWeb/Core/interface/Context.h"
+#include "FireworksWeb/Core/src/FWDesktopExpression.h"
 #include "FireworksWeb/Core/interface/FWItemAccessorFactory.h"
 #include "FireworksWeb/Core/interface/FWProxyBuilderConfiguration.h"
 #include "FireworksWeb/Core/interface/fwLog.h"
@@ -210,7 +211,7 @@ void FWWebEventItemsManager::setFrom(const FWConfiguration& iFrom) {
     const std::string& moduleLabel = (*keyValues)[1].second.value();
     const std::string& productInstanceLabel = (*keyValues)[2].second.value();
     const std::string& processName = (*keyValues)[3].second.value();
-    const std::string& filterExpression = (*keyValues)[4].second.value();
+    std::string filterExpression = (*keyValues)[4].second.value();
     const std::string& sColor = (*keyValues)[5].second.value();
     const bool isVisible = (*keyValues)[6].second.value() == kTrue;
 
@@ -235,6 +236,16 @@ void FWWebEventItemsManager::setFrom(const FWConfiguration& iFrom) {
     // desktop Fireworks configuration, are kept.
     if (conf.version() < 7)
       colorIndex = fireworks::Context::getInstance()->colorManager()->paletteIndexOfRootColor(colorIndex);
+
+    // A filter of an older configuration may be in desktop Fireworks' format, "$.pt() > 20" or "pt > 20".
+    if (conf.version() < 7) {
+      std::string converted = fireworks::desktopExpressionToWeb(filterExpression);
+      if (converted != filterExpression) {
+        fwLog(fwlog::kInfo) << "Collection " << name << ": filter '" << filterExpression
+                            << "' of an older configuration read as '" << converted << "'" << std::endl;
+        filterExpression = converted;
+      }
+    }
 
     int transparency = 0;
 

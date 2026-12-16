@@ -28,6 +28,7 @@
 #include "FireworksWeb/Core/interface/FWWebEventItem.h"
 #include "FireworksWeb/Core/interface/FWTypeToRepresentations.h"
 #include "FireworksWeb/Core/interface/fwLog.h"
+#include "FireworksWeb/Core/src/FWDesktopExpression.h"
 
 //
 // constants, enums and typedefs
@@ -213,7 +214,30 @@ FWTableViewManager::setFrom(const FWConfiguration &iFrom)
    try
    {
       std::string orig = m_defaultDisplayedCollection;
-      m_defaultDisplayedCollection = iFrom.valueForKey(kConfigDisplayedCollection)->value();
+      const FWConfiguration *displayed = iFrom.valueForKey(kConfigDisplayedCollection);
+      if (displayed == nullptr)
+      {
+         // A desktop Fireworks configuration: no displayed collection, and for each type its columns directly as
+         // name, expression, precision, the expression in desktop Fireworks' format (FWDesktopExpression.h).
+         int nTypes = 0;
+         if (const FWConfiguration::KeyValues *kv = iFrom.keyValues())
+         {
+            for (const auto &t : *kv)
+            {
+               const FWConfiguration::StringValues *sv = t.second.stringValues();
+               if (t.first == "typeNames" || t.first == kConfigTypeNames || sv == nullptr || sv->empty() || sv->size() % 3 != 0)
+                  continue;
+               m_tableInfo->table(t.first).clearColumnDefinitions();
+               for (size_t c = 0; c + 2 < sv->size(); c += 3)
+                  m_tableInfo->table(t.first).column((*sv)[c].c_str(), atoi((*sv)[c + 2].c_str()),
+                                                     fireworks::desktopExpressionToWeb((*sv)[c + 1]).c_str());
+               ++nTypes;
+            }
+         }
+         fwLog(fwlog::kInfo) << "Table columns of " << nTypes << " types from a desktop Fireworks configuration\n";
+         return;
+      }
+      m_defaultDisplayedCollection = displayed->value();
       auto s = gEve->GetScenes()->FindChild("Collections");
       auto ce = s->FindChild(m_defaultDisplayedCollection);
       if (ce)
