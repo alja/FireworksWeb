@@ -9,8 +9,9 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller','sap/ui/core/Component'
                'sap/m/MessageBox',
                'rootui5/eve7/lib/EveManager',
                "sap/ui/core/mvc/XMLView",
-               'sap/ui/model/json/JSONModel'
-], function(MainController, Component, UIComponent, Controller, Splitter, SplitterLayoutData, MobileLibrary, mButton, mMenuItem, MessageBox, EveManager, XMLView, JSONModel) {
+               'sap/ui/model/json/JSONModel',
+               'fw/FwPalette'
+], function(MainController, Component, UIComponent, Controller, Splitter, SplitterLayoutData, MobileLibrary, mButton, mMenuItem, MessageBox, EveManager, XMLView, JSONModel, FwPalette) {
 
    "use strict";
 
@@ -160,6 +161,13 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller','sap/ui/core/Component'
       },
 
       onEveManagerInit: function() {
+         // the Fireworks palette before the views draw anything, and again when the background changes
+         let mgr = this.mgr;
+         FwPalette.define(FwPalette.commonPreferences(mgr));
+         mgr.UT_refresh_common_pref = function () {
+            if (FwPalette.define(FwPalette.commonPreferences(mgr)))
+               FwPalette.redrawScenes(mgr);
+         };
          this.updateViewers();
       },
 

@@ -22,6 +22,8 @@
 #include "FireworksWeb/Core/interface/FWWebEventItem.h"
 #include "FireworksWeb/Core/interface/FWConfiguration.h"
 #include "FireworksWeb/Core/interface/FWDisplayProperties.h"
+#include "FireworksWeb/Core/interface/FWColorManager.h"
+#include "FireworksWeb/Core/interface/Context.h"
 #include "FireworksWeb/Core/interface/FWItemAccessorFactory.h"
 #include "FireworksWeb/Core/interface/FWProxyBuilderConfiguration.h"
 #include "FireworksWeb/Core/interface/fwLog.h"
@@ -136,7 +138,8 @@ void FWWebEventItemsManager::addTo(FWConfiguration& iTo) const {
   for (std::vector<FWWebEventItem*>::const_iterator it = m_items.begin(); it != m_items.end(); ++it) {
     if (!*it)
       continue;
-    FWConfiguration conf(6);
+    // version 7: the colors are of the Fireworks palette, see setFrom()
+    FWConfiguration conf(7);
     edm::TypeWithDict dataType((*((*it)->type()->GetTypeInfo())));
     assert(dataType != edm::TypeWithDict());
 
@@ -225,6 +228,13 @@ void FWWebEventItemsManager::setFrom(const FWConfiguration& iFrom) {
       std::istringstream is(sColor);
       is >> colorIndex;
     }
+
+    // Before version 7 FireworksWeb saved standard ROOT colors, e.g. 632 (kRed), which look the same on either
+    // background. Since then it uses the Fireworks palette (FWColorManager, 1000-1033), which follows it, as desktop
+    // Fireworks does: a standard color is mapped to the palette color of its family. Palette colors, e.g. of a
+    // desktop Fireworks configuration, are kept.
+    if (conf.version() < 7)
+      colorIndex = fireworks::Context::getInstance()->colorManager()->paletteIndexOfRootColor(colorIndex);
 
     int transparency = 0;
 

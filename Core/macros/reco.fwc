@@ -1,6 +1,6 @@
 <config name="top" version="1">
  <config name="EventItems" version="1">
-  <config name="ECal" version="6">
+  <config name="ECal" version="7">
    <config name="type" version="0">
      <string>edm::SortedCollection&lt;CaloTower,edm::StrictWeakOrdering&lt;CaloTower&gt; &gt;</string>
    </config>
@@ -17,7 +17,7 @@
      <string>i.emEt() > 0.2</string>
    </config>
    <config name="color" version="0">
-     <string>632</string>
+     <string>1008</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -34,7 +34,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="HCal" version="6">
+  <config name="HCal" version="7">
    <config name="type" version="0">
      <string>edm::SortedCollection&lt;CaloTower,edm::StrictWeakOrdering&lt;CaloTower&gt; &gt;</string>
    </config>
@@ -51,7 +51,7 @@
      <string> (i.hadEt()+i.outerEt()) > 0.2</string>
    </config>
    <config name="color" version="0">
-     <string>600</string>
+     <string>1005</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -68,7 +68,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="Jets" version="6">
+  <config name="Jets" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;reco::PFJet&gt;</string>
    </config>
@@ -85,7 +85,7 @@
      <string>i.pt()&gt;20</string>
    </config>
    <config name="color" version="0">
-     <string>797</string>
+     <string>1000</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -113,7 +113,7 @@
     </config>
    </config>
   </config>
-  <config name="Muons" version="6">
+  <config name="Muons" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;reco::Muon&gt;</string>
    </config>
@@ -130,7 +130,7 @@
      <string>i.isStandAloneMuon()</string>
    </config>
    <config name="color" version="0">
-     <string>632</string>
+     <string>1008</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -152,7 +152,7 @@
     </config>
    </config>
   </config>
-  <config name="Tracks" version="6">
+  <config name="Tracks" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;reco::Track&gt;</string>
    </config>
@@ -169,7 +169,7 @@
      <string>i.pt()&gt;1</string>
    </config>
    <config name="color" version="0">
-     <string>415</string>
+     <string>1009</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -191,7 +191,7 @@
     </config>
    </config>
   </config>
-  <config name="Electrons" version="6">
+  <config name="Electrons" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;reco::GsfElectron&gt;</string>
    </config>
@@ -208,7 +208,7 @@
      <string>i.hadronicOverEm()&lt;0.05</string>
    </config>
    <config name="color" version="0">
-     <string>600</string>
+     <string>1007</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -225,7 +225,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="Vertices" version="6">
+  <config name="Vertices" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;reco::Vertex&gt;</string>
    </config>
@@ -242,7 +242,7 @@
      <string></string>
    </config>
    <config name="color" version="0">
-     <string>800</string>
+     <string>1000</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -276,7 +276,7 @@
     </config>
    </config>
   </config>
-  <config name="CSC-segments" version="6">
+  <config name="CSC-segments" version="7">
    <config name="type" version="0">
      <string>edm::RangeMap&lt;CSCDetId,edm::OwnVector&lt;CSCSegment,edm::ClonePolicy&lt;CSCSegment&gt; &gt;,edm::ClonePolicy&lt;CSCSegment&gt; &gt;</string>
    </config>
@@ -293,7 +293,7 @@
      <string></string>
    </config>
    <config name="color" version="0">
-     <string>600</string>
+     <string>1005</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -310,7 +310,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="Photons" version="6">
+  <config name="Photons" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;reco::Photon&gt;</string>
    </config>
@@ -327,7 +327,7 @@
      <string>i.hadronicOverEm() &lt; 0.2</string>
    </config>
    <config name="color" version="0">
-     <string>599</string>
+     <string>1009</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -344,7 +344,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="MET" version="6">
+  <config name="MET" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;reco::PFMET&gt;</string>
    </config>
@@ -361,7 +361,7 @@
      <string>i.et()&gt;2</string>
    </config>
    <config name="color" version="0">
-     <string>632</string>
+     <string>1008</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -378,7 +378,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="BeamSpot" version="6">
+  <config name="BeamSpot" version="7">
    <config name="type" version="0">
      <string>reco::BeamSpot</string>
    </config>
@@ -395,7 +395,7 @@
      <string></string>
    </config>
    <config name="color" version="0">
-     <string>800</string>
+     <string>1002</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>

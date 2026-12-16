@@ -127,9 +127,9 @@ void FWColorManager::setDefaultGeomColors() {
 }
 
 void FWColorManager::initialize() {
-
-  return; // AMT  cleint does not know about this colors
-
+  // The Fireworks palette, as in desktop Fireworks: ROOT colors 1000-1033, whose RGB follow the background, see
+  // initColorTable(). The browser knows only the standard ROOT colors: FWViewEnergyScale streams the palette's RGB
+  // and the GUI defines these colors in JSROOT (ui5/FwPalette.js).
   m_startColorIndex = s_defaultStartColorIndex;
   m_numColorIndices = fireworks::s_size;
 
@@ -147,6 +147,9 @@ void FWColorManager::initialize() {
 
   // Save default ROOT colors.
   REveUtil::SetColorBrightness(0, kFALSE);
+
+  // the RGB for the current background
+  initColorTable();
 }
 
 void FWColorManager::setPalette(long long x) {
@@ -157,6 +160,9 @@ void FWColorManager::setPalette(long long x) {
 }
 
 void FWColorManager::initColorTable() {
+  // no palette (initialize() not called): never overwrite ROOT's own colors from index 0
+  if (m_numColorIndices == 0)
+    return;
   const float(*colValues)[3];
   colValues = isColorSetLight() ? fireworks::s_forWhite : fireworks::s_forBlack;
   if (m_paletteId == EPalette::kClassic) {
@@ -270,6 +276,32 @@ FWColorManager::BackgroundColorIndex FWColorManager::backgroundColorIndex() cons
 
 bool FWColorManager::colorHasIndex(Color_t iColor) const {
   return iColor > 0 && iColor < m_startColorIndex + m_numColorIndices;
+}
+
+Color_t FWColorManager::paletteIndexOfRootColor(Color_t iColor) const {
+  if (m_numColorIndices == 0 || iColor >= m_startColorIndex)
+    return iColor;
+  // palette entries (fwPaletteClassic.icc): 0 yellow, 1 purple, 4 orange, 5 blue, 7 cyan, 8 red, 9 green, 11 lime,
+  // 12 azure, 13 pink, 14 teal, 15 gray, 16 black on a white background and white on a black one
+  static const std::map<Color_t, int> basic = {
+      {kBlack, 16}, {kRed, 8}, {kGreen, 9}, {kBlue, 5}, {kYellow, 0}, {kMagenta, 1}, {kCyan, 7}};
+  // the ROOT color wheel: kRed etc. -10..+4, kOrange etc. -9..+10, kGray..kGray+3
+  struct Family {
+    Color_t lo, hi;
+    int entry;
+  };
+  static const Family wheel[] = {{kYellow - 10, kYellow + 4, 0},  {kGreen - 10, kGreen + 4, 9},   {kCyan - 10, kCyan + 4, 7},
+                                 {kBlue - 10, kBlue + 4, 5},      {kMagenta - 10, kMagenta + 4, 1}, {kRed - 10, kRed + 4, 8},
+                                 {kOrange - 9, kOrange + 10, 4},  {kSpring - 9, kSpring + 10, 11}, {kTeal - 9, kTeal + 10, 14},
+                                 {kAzure - 9, kAzure + 10, 12},   {kViolet - 9, kViolet + 10, 1},  {kPink - 9, kPink + 10, 13},
+                                 {kGray, kGray + 3, 15}};
+  auto b = basic.find(iColor);
+  if (b != basic.end())
+    return m_startColorIndex + b->second;
+  for (const Family& f : wheel)
+    if (iColor >= f.lo && iColor <= f.hi)
+      return m_startColorIndex + f.entry;
+  return iColor;
 }
 
 Color_t FWColorManager::geomColor(FWGeomColorIndex iIndex) const { return m_geomColor[iIndex]; }

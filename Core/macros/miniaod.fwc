@@ -1,6 +1,6 @@
 <config name="top" version="2">
  <config name="EventItems" version="1">
-  <config name="EcalFromPFCands" version="6">
+  <config name="EcalFromPFCands" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;pat::PackedCandidate&gt;</string>
    </config>
@@ -17,7 +17,7 @@
      <string>i.pt() &gt; 1.0 &amp;&amp; (abs(i.pdgId()) == 11 || abs(i.pdgId()) == 22 || i.pdgId() == 2)</string>
    </config>
    <config name="color" version="0">
-     <string>632</string>
+     <string>1008</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -34,7 +34,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="HcalFromPFCands" version="6">
+  <config name="HcalFromPFCands" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;pat::PackedCandidate&gt;</string>
    </config>
@@ -51,7 +51,7 @@
      <string>i.pt() &gt; 1.8 &amp;&amp; (abs(i.pdgId()) == 211 || abs(i.pdgId()) == 130 || i.pdgId() == 1)</string>
    </config>
    <config name="color" version="0">
-     <string>600</string>
+     <string>1005</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -68,7 +68,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="Jets" version="6">
+  <config name="Jets" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;pat::Jet&gt;</string>
    </config>
@@ -85,7 +85,7 @@
      <string>i.pt()&gt;20 &amp;&amp; i.muonEnergyFraction()&lt;0.7 &amp;&amp; i.electronEnergyFraction()&lt;0.6 &amp;&amp; i.photonEnergyFraction()&lt;0.6</string>
    </config>
    <config name="color" version="0">
-     <string>797</string>
+     <string>1000</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -113,7 +113,7 @@
     </config>
    </config>
   </config>
-  <config name="Muons" version="6">
+  <config name="Muons" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;pat::Muon&gt;</string>
    </config>
@@ -130,7 +130,7 @@
      <string>i.pt()&gt;5 &amp;&amp; i.isLooseMuon()</string>
    </config>
    <config name="color" version="0">
-     <string>632</string>
+     <string>1008</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -147,7 +147,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="PrimaryVertices" version="6">
+  <config name="PrimaryVertices" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;reco::Vertex&gt;</string>
    </config>
@@ -164,7 +164,7 @@
      <string></string>
    </config>
    <config name="color" version="0">
-     <string>800</string>
+     <string>1000</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -198,7 +198,7 @@
     </config>
    </config>
   </config>
-  <config name="Electrons" version="6">
+  <config name="Electrons" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;pat::Electron&gt;</string>
    </config>
@@ -215,7 +215,7 @@
      <string>i.pt()&gt;10 &amp; i.hcalOverEcal()&lt;0.15</string>
    </config>
    <config name="color" version="0">
-     <string>434</string>
+     <string>1007</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -232,7 +232,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="MET" version="6">
+  <config name="MET" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;pat::MET&gt;</string>
    </config>
@@ -249,7 +249,7 @@
      <string></string>
    </config>
    <config name="color" version="0">
-     <string>616</string>
+     <string>1001</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -266,7 +266,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="TracksFromPFCands" version="6">
+  <config name="TracksFromPFCands" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;pat::PackedCandidate&gt;</string>
    </config>
@@ -283,7 +283,7 @@
      <string>i.pt()&gt;3.5 &amp;&amp; i.charge()!=0</string>
    </config>
    <config name="color" version="0">
-     <string>415</string>
+     <string>1009</string>
    </config>
    <config name="isVisible" version="0">
      <string>t</string>
@@ -300,7 +300,7 @@
    <config name="PBConfig" version="1">
    </config>
   </config>
-  <config name="PrunedGenParticles" version="6">
+  <config name="PrunedGenParticles" version="7">
    <config name="type" version="0">
      <string>std::vector&lt;reco::GenParticle&gt;</string>
    </config>
@@ -317,7 +317,7 @@
      <string>i.pt()&gt;10 &amp;&amp; (i.status()==1 || i.status()==23 || i.status()==3)</string>
    </config>
    <config name="color" version="0">
-     <string>1</string>
+     <string>1000</string>
    </config>
    <config name="isVisible" version="0">
      <string>f</string>

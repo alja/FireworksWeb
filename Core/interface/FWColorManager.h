@@ -67,6 +67,9 @@ public:
 
   //help with backward compatibility with old config files
   Color_t oldColorToIndex(Color_t, int version) const;
+  // The palette color of a standard ROOT color's family, e.g. the palette's red for kRed or kRed+2, for
+  // configurations saved before FireworksWeb used the palette; other colors are returned as they are.
+  Color_t paletteIndexOfRootColor(Color_t) const;
 
   bool colorHasIndex(Color_t) const;
 

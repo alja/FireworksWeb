@@ -14,11 +14,13 @@
 
 // user include files
 #include "FireworksWeb/Core/interface/FWDisplayProperties.h"
+#include "FireworksWeb/Core/interface/FWColorManager.h"
 
 
 // A static default property.
+// the palette's first color, as in desktop Fireworks
 const FWDisplayProperties FWDisplayProperties::defaultProperties
-(1, true, 0);
+(FWColorManager::getDefaultStartColorIndex(), true, 0);
 
 FWDisplayProperties::FWDisplayProperties(Color_t iColor,
                                          bool    isVisible,

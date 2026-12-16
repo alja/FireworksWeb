@@ -11,8 +11,9 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
    'sap/ui/layout/SplitterLayoutData',
    "sap/m/MessageBox",
    'sap/m/MenuItem',
-   'sap/ui/model/json/JSONModel'
-], function (MainController, EveTableController, EveManager, Component, UIComponent, XMLView, Fragment, File, FileDialogController, Splitter, SplitterLayoutData, MessageBox, mMenuItem, JSONModel) {
+   'sap/ui/model/json/JSONModel',
+   'fw/FwPalette'
+], function (MainController, EveTableController, EveManager, Component, UIComponent, XMLView, Fragment, File, FileDialogController, Splitter, SplitterLayoutData, MessageBox, mMenuItem, JSONModel, FwPalette) {
    "use strict";
    return MainController.extend("fw.FireworksMain", {
 
@@ -342,6 +343,8 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
       },
 
       onEveManagerInit: function () {
+         // the Fireworks palette before the views draw anything
+         FwPalette.define(FwPalette.commonPreferences(this.mgr));
          MainController.prototype.onEveManagerInit.apply(this, arguments);
          var world = this.mgr.childs[0].childs;
 
@@ -717,6 +720,16 @@ sap.ui.define(['rootui5/eve7/controller/Main.controller',
             sap.ui.getCore().applyTheme(this.bright_theme_name);
          }
 
+         // the palette follows the background: redraw the views and the collection list with it
+         if (FwPalette.define(c)) {
+            FwPalette.redrawScenes(this.mgr);
+            let sum = this.getView().byId("Summary");
+            if (sum) {
+               sum = sum.getController();
+               sum.rebuild = true;
+               sum.endChanges();
+            }
+         }
       }
 
    });

@@ -3,6 +3,9 @@
 
 #include "Rtypes.h"
 #include "TMath.h"
+#include "TColor.h"
+#include "TROOT.h"
+#include "FireworksWeb/Core/interface/FWColorManager.h"
 #include "FireworksWeb/Core/interface/FWEveView.h"
 #include "FireworksWeb/Core/interface/FWViewEnergyScale.h"
 #include "FireworksWeb/Core/interface/Context.h"
@@ -73,6 +76,21 @@ int FWViewEnergyScale::WriteCoreJson(nlohmann::json &j, int rnr_offset)
   j["valToH"] = (float)m_fixedValToHeight.value();
 
   j["blackBg"] = (bool)m_blackBg.value();
+
+  // The Fireworks palette (FWColorManager::initialize()): ROOT colors whose RGB follow the background. The browser
+  // knows only the standard ROOT colors, so the GUI defines these from here (ui5/FwPalette.js).
+  if (FWColorManager *cm = fireworks::Context::getInstance()->colorManager()) {
+    std::vector<std::string> palette;
+    auto c8 = [](float x) { return std::to_string(std::lround(std::clamp(x, 0.f, 1.f) * 255)); };
+    for (int i = cm->offsetOfLimitedColors(); i < cm->borderOfLimitedColors(); ++i) {
+      float r = 0, g = 0, b = 0;
+      if (TColor *c = gROOT->GetColor(i))
+        c->GetRGB(r, g, b);
+      palette.push_back("rgb(" + c8(r) + "," + c8(g) + "," + c8(b) + ")");
+    }
+    j["paletteStart"] = cm->offsetOfLimitedColors();
+    j["palette"] = palette;
+  }
   j["UT_PostStream"]= "UT_refresh_common_pref";
 
   return ret;
